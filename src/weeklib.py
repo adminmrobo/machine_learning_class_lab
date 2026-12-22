@@ -13,7 +13,7 @@ def level(L, fc, extra=None, week=None):
          f'<div class="dialog lvopen">{say("dr", "smile", esc(L["open"]))}</div>']
     if week:
         P.append(scimg(f"lv_w{week:02d}_s{n}", f"{week}주 {n}단계 {L['title']} — 연구소 식구 그림"))
-        P.append(MD.mini(week, n))
+    P.append(f'<p class="why1"><b>왜 이 방법인가</b> {why[0]}</p>')
     if L.get("words"):
         P.append(f'<div class="words"><p class="w-k">먼저 말로 쓴 식</p><p class="w-f">{L["words"]}</p></div>')
     if L.get("fx"):
@@ -24,10 +24,12 @@ def level(L, fc, extra=None, week=None):
         pcs = "".join(f'<tr><td class="fxp">{a}</td><td>{esc(b)}</td></tr>' for a, b in L["pieces"])
         right = (f'<div class="ez-math"><h3>수학 수식을 어려워하는 조수가 대신 물어봅니다</h3>{say("haru", L.get("askmood", "shock"), esc(L["ask"]))}'
                  f'<p class="school">학교 수학으로 보면 — <b>{esc(L["school"])}</b></p><table class="tbl pcs"><tr><th>식 조각</th><th>읽는 법·뜻</th></tr>{pcs}</table>'
-                 f'<p class="try"><b>숫자로 한 번 해 보기</b> {L["tryit"]}</p>{say("haru", "spark", esc(L["comment"]))}</div>')
+                 f'<p class="try-ref">숫자로 한 번 해 보기 — 위 「숫자로 한 번 해 보기」 상자와 과정 애니메이션을 보세요.</p></div>')
     more = (f'<div class="easy"><div class="ez-why"><h3>왜 이 방법을 쓰나</h3><p>{why[0]}</p><p>{why[1]}</p><p>{why[2]}</p><p class="ez">쉽게 말하면 — {why[3]}</p></div>{right}</div>'
             f'<div class="pair"><div><h3>일상으로 치면</h3><p>{esc(L["daily"])}</p></div><div><h3>현장에서는</h3><p>{esc(L["field"])}</p></div></div>'
             f'<p class="lim"><b>이 방법의 한계</b> {esc(L["limit"])}</p>')
+    if L.get("tryit"):
+        P.append(f'<div class="handcalc"><p class="try"><b>숫자로 한 번 해 보기</b> {L["tryit"]}</p>{MD.mini(week, n) if week else ""}{say("haru", "spark", esc(L["comment"]))}</div>')
     P.append(f'<div class="dialog lvtalk">{talk([(w, m, esc(t)) for w, m, t in L["talk"]])}</div>')
     if L.get("panel"):
         P.append(f'<div class="panel" data-exp="{L["panel"]}" aria-label="{n}단계 실험"><h3>실험 패널 — 직접 눌러 보기</h3></div>')

@@ -671,7 +671,7 @@ def section(week):
     M = get(week)
     return (f'<section id="motion" class="motionsec"><div class="wrap"><div class="mstage" data-set="main"></div>'
             f'<p class="note mnote">▶ 장면은 저절로 넘어갑니다. ◀ ▶로 넘기고, 아래 장면 이름을 눌러 골라 볼 수 있어요. 숫자는 노트북에서 실제로 돌린 값이고, 원리만 보여 주는 그림은 캡션에 그렇게 적었습니다.</p></div></section>')
-def mini(week, lv):
-    """그 단계(lv)에 붙은 장면들을 단계 안에 작은 재생기로."""
+def mini(week, lv, proc_only=True):
+    """그 단계(lv)에 붙은 과정 애니메이션을 단계 안에 작은 재생기로(결과 장면은 맨 위 재생기에만)."""
     M = get(week)
-    return "".join(f'<div class="mstage" data-set="main" data-only="{i}"></div>' for i, s in enumerate(M["scenes"]) if s.get("lv") == lv)
+    return "".join(f'<div class="mstage" data-set="main" data-only="{i}"></div>' for i, s in enumerate(M["scenes"]) if s.get("lv") == lv and (s.get("t") == "proc" or not proc_only))

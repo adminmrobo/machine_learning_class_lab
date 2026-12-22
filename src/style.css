@@ -350,3 +350,6 @@ details.more.code{background:#f7f8fb}
 .season .fly{background:#fee2e2}.season .aba{background:#ecfccb}.season .draw{background:#e2e8f0}.season .todo{background:#fff;color:#94a3b8;border-style:dashed}
 @media(max-width:700px){.duel{grid-template-columns:1fr}.dvs{text-align:center}}
 .bar-f.teal{background:#0f766e}.bar-f.orange{background:#ea580c}.bar-f.gray{background:#94a3b8}.bar-f.blue{background:#2563eb}.bar-f.red{background:#b91c1c}.bar-f.green{background:#15803d}.bar-f.violet{background:#7c3aed}
+
+.why1{margin:2px 0 0;padding:10px 14px;background:#f0fdfa;border-left:4px solid var(--teal);border-radius:8px;line-height:1.75}.why1 b{color:var(--teal);margin-right:6px}
+.handcalc{border:1px solid var(--rule);border-radius:14px;padding:14px 16px;background:#fffdf5}.handcalc .try{margin:0 0 10px}.handcalc .mstage{margin:8px 0}.try-ref{color:#64748b;font-size:.9rem}

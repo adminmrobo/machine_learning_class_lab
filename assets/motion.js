@@ -663,11 +663,11 @@ S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(
 /* 과정 애니메이션 — 계산을 한 단계씩(단계 ◁ ▷로 넘김). steps:[{d:[도형…], clr}], bg:[도형…]
    도형: ["r",x,y,w,h,채움,테두리,글,글색,글크기] ["c",x,y,r,채움,테두리,글] ["t",x,y,글,크기,색,정렬,굵기] ["l",x1,y1,x2,y2,색,굵기,점선]
          ["a",x1,y1,x2,y2,색,굵기] ["p",[x,y,…],색,굵기,채움] ["mv",x1,y1,x2,y2,r,색,글] */
-function PC(c){return c==null?null:(K[c]||c)}
+var FSC=1;function PC(c){return c==null?null:(K[c]||c)}
 function prim(q,o,u){var k=q[0],s="";o=o==null?1:o;
- if(k==="r"){s+=R(q[1],q[2],q[3],q[4],PC(q[5])||K.panel,{st:PC(q[6])||null,sw:q[6]?1.6:null,o:o,rx:6});if(q[7]!=null&&q[7]!=="")s+=T(q[1]+q[3]/2,q[2]+q[4]/2+(q[9]||13)*.36,q[7],{s:q[9]||13,c:PC(q[8])||K.txt,o:o,w:700})}
+ if(k==="r"){s+=R(q[1],q[2],q[3],q[4],PC(q[5])||K.panel,{st:PC(q[6])||null,sw:q[6]?1.6:null,o:o,rx:6});if(q[7]!=null&&q[7]!=="")s+=T(q[1]+q[3]/2,q[2]+q[4]/2+(q[9]||13)*.36,q[7],{s:Math.min((q[9]||13)*FSC,q[4]*.62),c:PC(q[8])||K.txt,o:o,w:700})}
  else if(k==="c"){s+=C(q[1],q[2],q[3],PC(q[4])||K.teal,{st:PC(q[5])||null,sw:q[5]?2:null,o:o});if(q[6]!=null&&q[6]!=="")s+=T(q[1],q[2]+4.5,q[6],{s:12,c:"#0b1220",o:o,w:800})}
- else if(k==="t")s+=T(q[1],q[2],q[3],{s:q[4]||13,c:PC(q[5])||K.txt,a:q[6]||"middle",w:q[7]||null,o:o});
+ else if(k==="t")s+=T(q[1],q[2],q[3],{s:(q[4]||13)*FSC,c:PC(q[5])||K.txt,a:q[6]||"middle",w:q[7]||null,o:o});
  else if(k==="l")s+=L(q[1],q[2],q[3],q[4],PC(q[5])||K.line,q[6]||1.6,o,q[7]||null);
  else if(k==="a")s+=arrow(q[1],q[2],q[3],q[4],PC(q[5])||K.soft,q[6]||1.8,o);
  else if(k==="p"){var d="";for(var i=0;i<q[1].length;i+=2)d+=(i?"L":"M")+r1(q[1][i])+" "+r1(q[1][i+1]);s+=P(d,PC(q[2])||K.teal,q[3]||2,o,PC(q[4])||null)}
@@ -706,14 +706,14 @@ Player.prototype.go=function(k,keep){this.i=k;this.t=REDUCE?this.dur():0;this.ho
  var isP=sc.t==="proc";this.sp.style.display=isP?"":"none";this.sn.style.display=isP?"":"none";if(isP&&REDUCE)this.t=.75/sc.steps.length*this.dur();
  this.sub.textContent=(this.sc.length>1?(k+1<10?"0":"")+(k+1)+" / ":"")+(this.sc.length>1?sc.name:(sc.sub||""));
  this.svg.setAttribute("aria-label",sc.name+" — "+(sc.alt||sc.name));
- if(sc.lv){this.lk.style.display="";this.lk.href="#s"+sc.lv;this.lk.textContent=this.sc.length>1?sc.lv+Z(129):"";}else this.lk.style.display="none";
+ if(sc.lv&&document.getElementById("s"+sc.lv)){this.lk.style.display="";this.lk.href="#s"+sc.lv;this.lk.textContent=this.sc.length>1?sc.lv+Z(129):"";}else this.lk.style.display="none";
  if(this.sc.length===1)this.lk.style.display="none";
  var ls=this.el.querySelectorAll(".ms-list button");for(var j=0;j<ls.length;j++)ls[j].classList.toggle("on",j===k);
  var ds=this.dots.children;for(j=0;j<ds.length;j++){ds[j].classList.toggle("on",j<k);ds[j].firstChild.style.width=j<k?"100%":"0"}
  this.ui();this.draw()};
 Player.prototype.ui=function(){this.pl.textContent=this.play?"❚❚":Z(130);this.pl.setAttribute("aria-label",this.play?Z(131):Z(132))};
 Player.prototype.draw=function(){var sc=this.sc[this.i],p=cl(this.t/this.dur(),0,1),key=Math.round(p*400);if(key===this.drawn)return;this.drawn=key;
- var fn=S[sc.t];var out="";try{out=fn?fn(sc,p):T(320,180,Z(133)+sc.t,{})}catch(e){out=T(320,180,Z(134)+e.message,{c:K.red});if(window.console)console.error(e)}
+ var fn=S[sc.t];var out="";FSC=sc.t==="proc"?Math.min(1.35,Math.max(1,560/((this.svg.clientWidth)||640))):1;try{out=fn?fn(sc,p):T(320,180,Z(133)+sc.t,{})}catch(e){out=T(320,180,Z(134)+e.message,{c:K.red});if(window.console)console.error(e)}
  this.svg.innerHTML=out;var cap=sc.cap;if(Array.isArray(cap)){var c="";for(var j=0;j<cap.length;j++)if(p>=cap[j][0])c=cap[j][1];cap=c}
  if(this.cap.getAttribute("data-c")!==cap){this.cap.innerHTML=cap||"";this.cap.setAttribute("data-c",cap||"")}
  var d=this.dots.children[this.i];if(d)d.firstChild.style.width=(p*100).toFixed(1)+"%"};
