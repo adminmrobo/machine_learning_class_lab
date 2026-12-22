@@ -543,6 +543,62 @@ def w13():
     ])
 
 WEEKS[13] = w13
+def _merge_labels(EM, r=.06):
+    """거의 같은 자리의 단어는 이름표를 하나로 합친다(글자 겹침 방지)."""
+    out, used = [], set()
+    for i, e in enumerate(EM):
+        grp = [j for j, f in enumerate(EM) if j not in used and abs(f[1] - e[1]) < r and abs(f[2] - e[2]) < r] if i not in used else []
+        used.update(grp)
+        out.append([e[1], e[2], e[3], 0, "·".join(EM[j][0] for j in grp) if grp else ""])
+    return out
+
+def w14():
+    D = P(14); NM = D.get("names", ["환불", "배송", "고장", "계정"]); B = D.get("bow", []); PP = D.get("pp", {}); H = D.get("hit", {}); CV = D.get("curve", {})
+    b1 = B[1] if len(B) > 1 else dict(s="", w=[])
+    EM = D.get("emb", []); xs = [e[1] for e in EM] or [0]; ys = [e[2] for e in EM] or [0]
+    pad = lambda lo, hi: [lo - .15 * (hi - lo + 1e-9), hi + .15 * (hi - lo + 1e-9)]
+    att0 = D.get("att", {}).get("어제 주문한 택배 아직 안 왔어요", [[1]])
+    big = D.get("big", {}); steps = []; a = "어제"
+    for _ in range(5):
+        c = big.get(a, [["</s>", 1]])[:5]
+        if not c or c[0][0] == "</s>": break
+        steps.append([" " + c[0][0], [[" " + w if w != "</s>" else "↵", pr] for w, pr in c], [max(0, 1 - sum(pr for _, pr in c))]]); a = c[0][0]
+    R_tf, R_np = D.get("R_tf", [0, 0, 0]), D.get("R_np", [0, 0, 0])
+    c3 = CV.get("300", [[0, 0, 0], [0, 0, 0]])
+    return dict(title="14주 — 글을 숫자로 바꿔 판단한다", kicker=kicker(), scenes=[
+     dict(t="bars", name="TF-IDF — 문장 안의 단어마다 무게", lv=1, dur=9, max=.8, dec=3, lw=150,
+          rows=[[w[0], w[3], "teal"] for w in sorted(b1["w"], key=lambda z: -z[3])],
+          cap=[[0, f"'{b1['s']}' — 단어 주머니는 단어마다 몇 번 나왔는지 셉니다(순서는 버림)."], [.5, "여러 문장에 흔한 '확인'·'부탁드립니다'는 0.376으로 낮게, 드문 '잊어버렸어요'·'비밀번호'는 0.542·0.487로 높게 — TF-IDF의 무게입니다."]]),
+     dict(t="bars", name="단어 주머니로 문의 분류 — 보통 문장과 '말고' 문장", lv=1, dur=10, max=1, dec=3,
+          rows=[["기준선: 가장 흔한 문의", D.get("base", 0), "dim"], ["단어 개수 + 로지스틱", D.get("acc_c", 0), "teal"], ["TF-IDF + 로지스틱", D.get("acc_t", 0), "teal"],
+                ["TF-IDF — 보통 문장", D.get("acc_t_n", 0), "green"], ["TF-IDF — '말고' 문장", D.get("acc_t_m", 0), "red"]],
+          cap=[[0, f"연습용 고객 문의 학습 {D.get('ntr', 0):,}문장, 시험 {D.get('nte', 0):,}문장(이 시리즈를 위해 규칙으로 만든 문장). 4종류: 환불·배송·고장·계정."], [.5, f"보통 문장은 {D.get('acc_t_n', 0):.3f}이지만 '배송 말고 환불 문의드려요' 같은 '말고' 문장은 {D.get('acc_t_m', 0):.3f} — 반쯤 찍기. 순서를 버렸기 때문입니다."]]),
+     dict(t="map", name="단어 임베딩 — 함께 나오는 단어가 뜻을 정한다", lv=2, dur=10, xr=pad(min(xs), max(xs)), yr=pad(min(ys), max(ys)), xl="", yl="", w=400,
+          leg=NM + ["공통"], cols=["#0f766e", "#ea580c", "#0891b2", "#7c3aed", "#64748b"], pts=_merge_labels(EM),
+          frames=[dict(t="두 단어의 유사도", kv=[["원-핫: 환불 · 반품", f"{D.get('oh', 0):.2f}"], ["임베딩: 환불 · 반품", f"{D.get('e_hb', 0):.2f}", "green"], ["임베딩: 환불 · 택배", f"{D.get('e_ht', 0):.2f}"]])],
+          cap=[[0, "단어마다 '앞뒤 두 단어 안에 무엇이 함께 나왔나'를 세어 표를 만들고, 그 표를 숫자 16개로 줄였습니다(5주의 차원 축소). 그림은 그 16개를 평면에 펼친 것입니다."], [.5, f"같은 자리에 오는 '환불·반품·취소'는 가까이 모입니다. 원-핫으로는 0이던 '환불·반품' 유사도가 {D.get('e_hb', 0):.2f}가 됩니다."]]),
+     dict(t="attn", name="어텐션 — 단어마다 문장의 어디를 볼까", lv=3, dur=11, toks="어제 주문한 택배 아직 안 왔어요".split(), W=att0, map=True, mapt="softmax(QKᵀ/√d)",
+          cap=[[0, "단어(질문)마다 모든 단어(열쇠)와 점수를 내고, 소프트맥스로 비율을 만듭니다. 여기서는 학습 전 단어 임베딩을 그대로 Q와 K로 썼습니다."], [.5, "학습 전에는 각 단어가 주로 자기 자신을 봅니다. 학습하면 '무엇을 볼지'를 정하는 무게(Q·K·V를 만드는 행렬)를 배웁니다."]]),
+     dict(t="attn", name="학습된 어텐션 — '말고' 다음 자리를 본다", lv=4, dur=10, toks=D.get("probe", "배송 말고 환불 문의드려요").split(), W=D.get("al", [[1]]), map=True, mapt="학습된 어텐션(두 머리 평균)",
+          cap=[[0, "트랜스포머 분류기를 학습한 뒤 '배송 말고 환불 문의드려요'의 어텐션을 꺼냈습니다."], [.5, "모든 단어가 '말고' 다음 자리(환불)와 마지막 단어를 더 봅니다. '환불 말고 배송'으로 바꾸면 이번에는 '배송' 자리를 봅니다."]]),
+     dict(t="bars", name="트랜스포머 — 위치 정보가 있을 때와 없을 때", lv=4, dur=9, max=1, dec=3,
+          rows=[["위치 없음 — 보통 문장", R_np[1], "dim"], ["위치 없음 — '말고' 문장", R_np[2], "red"], ["위치 있음 — 보통 문장", R_tf[1], "teal"], ["위치 있음 — '말고' 문장", R_tf[2], "green"]],
+          cap=[[0, "어텐션은 단어들의 '집합'을 봅니다. 순서를 섞어도 결과가 같습니다."], [.5, f"위치 임베딩을 빼면 '말고' 문장 {R_np[2]:.3f}(단어 주머니와 비슷). 위치를 더하면 {R_tf[2]:.3f}."]]),
+     dict(t="tokens", name="언어 모델 — 앞 단어를 보고 다음 단어를 고른다", lv=5, dur=11, prompt="어제", steps=steps or [[" ", [[" ", 1]], [0]]],
+          cap=[[0, "앞 한 단어 다음에 어떤 단어가 몇 번 나왔는지 세어 확률을 만들었습니다(바이그램 언어 모델)."], [.5, "가장 높은 후보를 하나씩 이어 쓰면 문장이 됩니다. 대규모 언어 모델(LLM)도 같은 일 — 다음 말 맞히기 — 을 트랜스포머로, 훨씬 긴 앞 문맥과 엄청난 양의 글로 합니다."]]),
+     dict(t="bars", name="당혹도 — 다음 단어 후보를 평균 몇 개 중에서 고르나", lv=5, dur=8, max=60, dec=1,
+          rows=[["앞을 안 봄(한 단어 빈도)", PP.get("uni", 0), "red"], ["앞 한 단어", PP.get("bi", 0), "teal"], ["앞 두 단어", PP.get("tri", 0), "green"]],
+          cap=[[0, f"시험 문장에서 실제 다음 단어에 준 확률로 잽니다. 단어 종류는 {D.get('nw', 0)}개."], [.5, f"앞을 안 보면 {PP.get('uni', 0):.1f}개 중 고르는 셈, 앞 한 단어를 보면 {PP.get('bi', 0):.1f}개, 두 단어면 {PP.get('tri', 0):.1f}개. 앞 문맥이 길수록 잘 맞힙니다."]]),
+     dict(t="bars", name="찾아서 답한다(RAG) — 정책 문서 12개, 질문 36개", lv=6, dur=10, max=1, dec=3,
+          rows=[["검색 없이 한 가지 답만", D.get("acc_none", 0), "dim"], ["TF-IDF 검색 1등 적중", H.get("t1", 0), "teal"], ["임베딩 검색 1등 적중", H.get("e1", 0), "cyan"], ["둘을 반반 1등 적중", H.get("h1", 0), "green"], ["둘을 반반 3등 안 적중", H.get("h3", 0), "green"]],
+          cap=[[0, "질문과 가장 비슷한 정책 문서를 찾아, 그 문서에 적힌 숫자로 답합니다. 언어 모델이 기억으로 지어내는 대신 근거를 찾아 보게 하는 방법입니다."], [.5, f"같은 단어(TF-IDF)와 비슷한 뜻(임베딩)을 반반 섞으면 1등 적중 {H.get('h1', 0):.3f}, 3등 안 {H.get('h3', 0):.3f}. 틀린 1등 문서를 고르면 틀린 근거로 답합니다."]]),
+     dict(t="bars", name="담판 — 라벨 붙은 문의 300개로", lv=6, dur=10, max=1, dec=3,
+          rows=[["기준선: 가장 흔한 문의", D.get("base", 0), "dim"], ["초파리: 두 단어 묶음 + 로지스틱", c3[0][0], "red"], ["주판봇: 트랜스포머", c3[1][0], "green"],
+                ["초파리 — '말고' 문장", c3[0][2], "red"], ["주판봇 — '말고' 문장", c3[1][2], "green"]],
+          cap=[[0, "3,000문장으로 배우면 둘 다 1.000입니다. X2가 실제로 라벨을 붙인 문의는 300개 — 같은 300개로 다시 겨뤘습니다(트랜스포머는 시작값 세 번 평균)."], [.5, f"{c3[0][0]:.3f} 대 {c3[1][0]:.3f} — 초파리 승. '말고 환불' 같은 두 단어 묶음 하나로 순서를 잡았고, 무게는 트랜스포머의 6분의 1입니다."]]),
+    ])
+
+WEEKS[14] = w14
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()
