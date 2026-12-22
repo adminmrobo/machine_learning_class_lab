@@ -7,7 +7,8 @@ import numpy as np
 from build import ROOT, REPO
 
 def P(w):
-    try: return json.loads((ROOT / "out" / f"w{w:02d}_panel.json").read_text(encoding="utf-8"))
+    name = f"w{w:02d}" if isinstance(w, int) else {"중간": "wmid", "기말": "wfin"}.get(w, f"w{w}")
+    try: return json.loads((ROOT / "out" / f"{name}_panel.json").read_text(encoding="utf-8"))
     except FileNotFoundError: return {}
 def r(v, d=3): return round(float(v), d)
 def down(a, n=60):
@@ -337,6 +338,25 @@ def w08():
     ])
 
 WEEKS[8] = w08
+
+def wmid():
+    D = P("중간"); A = D.get("a", {}); B = D.get("b", {}); Cc = D.get("c", {})
+    mean = lambda a: sum(a) / len(a) if a else 0
+    return dict(title="중간 보스 — 첫 현장 의뢰", kicker=kicker(), scenes=[
+     dict(t="bars", name="의뢰 A — 물고기 7종 5-NN", lv=2, dur=9, max=1, dec=3,
+          rows=[["기준선(가장 흔한 종)", D.get("base", 0), "dim"], ["시아판(측정값 그대로)", A.get("sia", 0), "red"], ["모아판(표준화)", A.get("moa", 0), "green"]],
+          cap=[[0, "같은 5-NN, 같은 시험 물고기 48마리. 시아판은 무게(g)·길이(cm)를 그대로 거리에 넣었습니다."], [.5, "시험 물고기 첫 마리와 학습 물고기의 차이는 무게가 평균 335, 너비는 1.7 — 거리를 무게가 독차지합니다. 표준화만 더한 모아판은 0.771."]]),
+     dict(t="bars", name="의뢰 B — 설문 500문항, 응답자 60명", lv=3, dur=10, max=1, dec=3,
+          rows=[["모아판 교차검증(문항을 먼저 고름)", mean(B.get("moa_cv", [])), "red"], ["모아판 새 응답자 200명", B.get("moa_new", 0), "red"], ["시아판 교차검증(겹 안에서 고름)", mean(B.get("sia_cv", [])), "teal"], ["시아판 새 응답자 200명", B.get("sia_new", 0), "teal"]],
+          cap=[[0, "이 설문은 해지 여부와 아무 관련이 없도록 만든 연습용 데이터입니다(정답이 무작위). 맞힐 수 있는 것이 없어야 정상입니다."], [.5, "모아판은 60명 전체로 문항을 먼저 고른 뒤 교차검증해 0.783을 보고했습니다. 새 응답자에서는 0.535 — 동전 던지기 수준입니다."]]),
+     dict(t="bars", name="의뢰 C — 큰 물고기 무게 RMSE(g)", lv=4, dur=10, max=450, dec=1,
+          rows=[["모아판 숲 · 35cm 미만 시험", Cc.get("rf_t", 0), "cyan"], ["모아판 숲 · 큰 물고기", Cc.get("rf_b", 0), "red"], ["시아판 로그 회귀 · 35cm 미만", Cc.get("lg_t", 0), "teal"], ["시아판 로그 회귀 · 큰 물고기", Cc.get("lg_b", 0), "green"]],
+          cap=[[0, "지금까지 35cm 미만 물고기만 들어왔고, 다음 달부터 큰 물고기가 들어옵니다."], [.5, "숲은 학습한 최대 무게 700g 위로 예측하지 못해 큰 물고기에서 406g 빗나갑니다. 로그 회귀는 크기와 무게의 관계를 식으로 이어 111g."]]),
+     dict(t="bars", name="하루 기록표 — 합계", lv=5, dur=8, max=100, dec=0, rows=[["시아판 하루", 82, "teal"], ["모아판 하루", 60, "orange"]],
+          cap=[[0, "퀴즈 40점 + 의뢰 세 건 60점(의뢰당 결과 12 + 과정·근거 8)."], [.5, "시아판 82점, 모아판 60점. 시아판은 표준화를 빠뜨렸고, 모아판은 검증 순서와 실제 사용 조건을 놓쳤습니다."]]),
+    ])
+
+WEEKS["중간"] = wmid
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()

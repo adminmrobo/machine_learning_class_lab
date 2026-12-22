@@ -8,7 +8,8 @@ ROOT = pathlib.Path(__file__).parent
 REPO = ROOT.parent
 wk = sys.argv[1] if len(sys.argv) > 1 else "01"
 mod = importlib.import_module(f"code_w{wk}")
-TITLE = getattr(mod, "TITLE", f"{int(wk)}주 실습")
+WKN = f"{int(wk)}주" if wk.isdigit() else {"mid": "중간 보스", "fin": "최종 보스"}.get(wk, wk)
+TITLE = getattr(mod, "TITLE", f"{WKN} 실습")
 
 # 실행할 때만 쓰는 준비 셀: GitHub 주소를 저장소 안의 파일로 바꿔 읽습니다(노트북에는 남기지 않음).
 PATCH = f'''import pandas as _pd, pathlib as _pl
@@ -23,7 +24,7 @@ nb = nbformat.v4.new_notebook()
 nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 nb.cells.append(nbformat.v4.new_code_cell(PATCH))
 nb.cells.append(nbformat.v4.new_markdown_cell(
-    f"# {TITLE}\n\n하루봇 3 · 판단 편 — 머신러닝 기본서 {int(wk)}주 실습 노트북입니다. 위에서부터 차례로 실행하세요. "
+    f"# {TITLE}\n\n하루봇 3 · 판단 편 — 머신러닝 기본서 {WKN} 실습 노트북입니다. 위에서부터 차례로 실행하세요. "
     "데이터는 GitHub에서 바로 읽습니다.\n\n글 · 안상선 ((주)M-Robo 대표) · CC BY-NC 4.0"))
 for key, title, code, _ in mod.CELLS:
     nb.cells.append(nbformat.v4.new_markdown_cell(f"## {title}"))
