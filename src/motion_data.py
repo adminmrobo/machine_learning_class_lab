@@ -507,6 +507,42 @@ def w12():
     ])
 
 WEEKS[12] = w12
+
+def w13():
+    D = P(13); EX = D.get("ex", []); TL = D.get("tl", {}); IO = D.get("ious", [0] * 11)
+    gt = lambda e: [[b[0], b[1], b[2], None, "gt"] for b in e["gt"]]
+    items_gt = [dict(img=e["img"], boxes=gt(e), t=f"정답 상자 {len(e['gt'])}개") for e in EX[:3]]
+    e0 = EX[0] if EX else dict(img="0" * 576, gt=[], sl=[], gr=[], seg="a" * 576)
+    raw = [[b[0], b[1], b[2], b[3], "raw"] for b in D.get("raw0", [])]
+    items_nms = [dict(img=e0["img"], boxes=raw, t=f"점수 0.5 이상 후보 {len(raw)}개"), dict(img=e0["img"], boxes=gt(e0) + [[b[0], b[1], b[2], b[3], "pr"] for b in e0["sl"]], t="NMS 뒤")]
+    items_sl = [dict(img=e["img"], boxes=gt(e) + [[b[0], b[1], b[2], b[3], "pr"] for b in e["sl"]], t="슬라이딩 윈도우") for e in EX[3:6]]
+    items_gr = [dict(img=e["img"], boxes=gt(e) + [[b[0], b[1], b[2], b[3], "pr"] for b in e["gr"]], t="격자 탐지기") for e in EX[3:6]]
+    items_seg = [x for e in EX[:2] for x in (dict(img=e["img"], boxes=[], t="장면"), dict(img=e["img"], seg=e["seg"], boxes=[], t="픽셀 분할(색 = 숫자)"))]
+    return dict(title="13주 — 사진에서 무엇을 어디에서 찾는다", kicker=kicker(), scenes=[
+     dict(t="det", name="분류에서 탐지로 — 숫자 여러 개가 든 장면", lv=1, dur=9, items=items_gt, cs=7,
+          cap=[[0, "24 × 24 장면에 손글씨 숫자를 1~3개 놓았습니다(시험 장면은 시험용 숫자 사진으로만 만듦). 점선이 정답 상자와 숫자입니다."], [.5, "분류는 '무엇', 탐지는 '무엇이 어디에'까지 답합니다. 맞힌 상자인지는 정답 상자와 겹친 비율(IoU ≥ 0.5)로 봅니다."]]),
+     dict(t="det", name="슬라이딩 윈도우 — 289번 묻고 NMS로 하나만", lv=2, dur=11, items=items_nms, cs=7,
+          cap=[[0, "8 × 8 창을 한 픽셀씩 옮기며 숫자·배경 분류기(11주 CNN + 배경)에 289번 묻습니다. 주황 선이 점수 0.5 이상인 후보입니다."], [.5, "한 숫자 둘레에 후보가 여럿 생깁니다. 점수 높은 것부터 남기고 많이 겹치는(IoU ≥ 0.3) 것은 버리면(NMS) 숫자마다 하나가 남습니다."]]),
+     dict(t="bars", name="탐지 성적 — 정밀도 · 재현율 · AP", lv=3, dur=9, max=1, dec=3,
+          rows=[["슬라이딩 윈도우 정밀도", D.get("p_s", 0), "cyan"], ["슬라이딩 윈도우 재현율", D.get("r_s", 0), "cyan"], ["슬라이딩 윈도우 AP", D.get("ap_s", 0), "red"], ["격자 탐지기 정밀도", D.get("p_g", 0), "teal"], ["격자 탐지기 재현율", D.get("r_g", 0), "teal"], ["격자 탐지기 AP", D.get("ap_g", 0), "green"]],
+          cap=[[0, f"시험 장면 300개, 숫자 {D.get('npos', 0)}개. 정밀도 = 찾았다고 한 것 중 맞은 비율, 재현율 = 실제 숫자 중 찾은 비율."], [.5, "AP는 점수 기준을 바꿔 가며 얻은 정밀도·재현율 곡선을 하나의 숫자로 요약합니다. 슬라이딩 윈도우 0.794, 격자 탐지기 0.903."]]),
+     dict(t="det", name="격자 탐지기 — 구역마다 '있나·무엇·어디'를 한 번에", lv=4, dur=10, items=items_gr, cs=7, grid=True,
+          cap=[[0, "장면을 3 × 3 격자로 나누고, 신경망이 한 번에 구역마다 '숫자가 있을 확률, 어떤 숫자, 중심이 어디'를 냅니다(YOLO의 생각)."], [.5, "289번 묻는 대신 한 번. 상자 위치도 함께 배워 겹침이 정확해졌습니다."]]),
+     dict(t="det", name="같은 장면의 슬라이딩 윈도우", lv=4, dur=8, items=items_sl, cs=7,
+          cap=[[0, "같은 시험 장면에 슬라이딩 윈도우 + NMS를 썼습니다."], [.5, "숫자가 서로 붙어 있으면 창이 두 숫자에 걸쳐 엉뚱한 상자를 만들기도 합니다."]]),
+     dict(t="det", name="분할 — 픽셀마다 무엇인지", lv=5, dur=9, items=items_seg, cs=5,
+          cap=[[0, "상자 대신 픽셀 하나하나에 '배경인지, 어떤 숫자인지'를 붙입니다. 풀링 없이 크기를 유지하는 완전 합성곱 신경망을 썼습니다."], [.5, f"픽셀 정확도 {D.get('pixacc', 0):.3f}이지만 배경이 {D.get('bgfrac', 0) * 100:.1f}%라 의미가 적습니다. 숫자별 IoU 평균은 {sum(IO[:10]) / 10:.3f}."]]),
+     dict(t="bars", name="숫자별 분할 IoU", lv=5, dur=8, max=1, dec=2, rows=[[f"숫자 {c}", IO[c], "teal" if IO[c] >= .7 else "orange"] for c in range(10)],
+          cap=[[0, "숫자마다 '예측 픽셀과 정답 픽셀이 겹친 넓이 ÷ 합친 넓이'입니다."], [.5, "0·4·6은 0.77 이상, 8·9·5·2는 0.6 안팎 — 획이 비슷한 숫자끼리 픽셀이 섞였습니다."]]),
+     dict(t="bars", name="전이학습 — 숫자 5~9를 열 장씩만으로", lv=6, dur=9, max=1, dec=3,
+          rows=[["처음부터", TL.get("scratch", 0), "red"], ["0~4의 필터를 빌림(전이학습)", TL.get("tl", 0), "green"], ["전이학습 + 좌우 1픽셀 증강", TL.get("tla", 0), "cyan"]],
+          cap=[[0, f"숫자 0~4로 배운 합성곱 필터를 얼려 두고, 5~9는 숫자마다 10장(50장)으로 새 출력층만 배웠습니다(시험 {TL.get('n', 0)}장)."], [.5, "처음부터 0.933, 전이학습 0.955. 이번에는 좌우 1픽셀 증강을 더해도 0.952로 이득이 없었습니다."]]),
+     dict(t="bars", name="담판 — 289번 묻기 대 한 번에 보기", lv=6, dur=9, max=1, dec=3,
+          rows=[["기준선(아홉 자리에 가장 흔한 숫자)", D.get("ap_b", 0), "dim"], ["초파리: 슬라이딩 윈도우 + NMS", D.get("ap_s", 0), "red"], ["주판봇: 격자 탐지기", D.get("ap_g", 0), "green"]],
+          cap=[[0, "AP(IoU ≥ 0.5), 시험 장면 300개. 슬라이딩 윈도우는 장면마다 신경망을 289번, 격자 탐지기는 1번 돌립니다."], [.5, "0.794 대 0.903 — 주판봇 승. 분류기를 모든 곳에 묻는 것보다 탐지 자체를 배우는 쪽이 빠르고 정확했습니다."]]),
+    ])
+
+WEEKS[13] = w13
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()

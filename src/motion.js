@@ -637,6 +637,19 @@ S.imgs=function(sc,p){var s="",it=sc.items||[],n=it.length,cols=sc.cols||6,cs=sc
   s+=R(ox-1,oy-1,8*cs+2,8*cs+2,"none",{st:K.line,sw:1,rx:2});s+=T(ox+4*cs,oy+8*cs+16,I[1],{s:12,c:I[2]?K[I[2]]:K.txt,w:700})}
  return s};
 
+/* 장면 속 상자: 24×24 장면(hex) 위에 정답(점선)·예측(실선)·후보(얇은 선) 상자, 또는 픽셀 분할 색 */
+S.det=function(sc,p){var s="",it=sc.items||[],n=it.length,cs=sc.cs||7,gap=24,W=n*(24*cs+gap),x0=(640-W)/2+gap/2,y0=34,k=Math.ceil(seg(p,0,.5)*n),show=seg(p,.15,.85);
+ for(var q=0;q<Math.min(k,n);q++){var I=it[q],ox=x0+q*(24*cs+gap),i;
+  for(i=0;i<576;i++){var c;if(I.seg){var v=I.seg.charAt(i);c=v==="a"?"#0b1220":PAL[parseInt(v,11)%PAL.length]}else{var g=Math.round(15+parseInt(I.img.charAt(i),17)/16*225);c="rgb("+g+","+g+","+g+")"}
+   s+=R(ox+(i%24)*cs,y0+Math.floor(i/24)*cs,cs,cs,c,{rx:0})}
+  s+=R(ox-1,y0-1,24*cs+2,24*cs+2,"none",{st:K.line,sw:1,rx:2});
+  if(sc.grid){for(var gI=1;gI<3;gI++){s+=L(ox+gI*8*cs,y0,ox+gI*8*cs,y0+24*cs,K.dim,1,1,"3 3")+L(ox,y0+gI*8*cs,ox+24*cs,y0+gI*8*cs,K.dim,1,1,"3 3")}}
+  (I.boxes||[]).forEach(function(b,bi){if(b[4]!=="gt"&&bi/(I.boxes.length||1)>show*1.05)return;var col=b[4]==="gt"?"#ffffff":b[4]==="raw"?K.orange:K.yellow,st={st:col,sw:b[4]==="raw"?1:2.4,rx:1};
+   s+=R(ox+b[0]*cs,y0+b[1]*cs,8*cs,8*cs,"none",st);if(b[4]==="gt")s=s.replace(/(<rect[^>]*stroke="#ffffff"[^>]*)(\/>)$/,'$1 stroke-dasharray="4 3"$2');
+   if(b[4]!=="raw")s+=T(ox+b[0]*cs+3,y0+b[1]*cs+(b[4]==="gt"?8*cs+12:-4),String(b[2])+(b[3]!=null&&b[4]!=="gt"?" "+f(b[3],2):""),{s:11,a:"start",c:col,w:700})});
+  s+=T(ox+12*cs,y0+24*cs+30,I.t||"",{s:12,c:K.soft})}
+ return s};
+
 S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(seg(p,.05,.95)*n)),cs=22,ox=60,oy=70,ox2=360;
  function draw(v,x,y){var g="";for(var i=0;i<8;i++)for(var j=0;j<8;j++){var t=Math.max(0,Math.min(16,v[i*8+j]))/16;g+=R(x+j*cs,y+i*cs,cs-1,cs-1,"rgba(226,232,240,"+r2(t)+")",{rx:2})}return R(x-4,y-4,8*cs+7,8*cs+7,"#0f172a",{rx:6,st:K.line})+g}
  s+=T(ox,oy-16,"원래 사진 (숫자 "+sc.y0+")",{s:12,a:"start",c:K.soft})+draw(sc.x0,ox,oy);

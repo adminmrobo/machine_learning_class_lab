@@ -40,7 +40,7 @@ WEEKS = [
  (10, "w10_backprop_digits.html", "틀린 만큼 거꾸로 고친다 — 오류 역전파와 숫자 인식", "기울기 강하, 역전파 손계산, 숫자 인식", 10, "3부", True),
  (11, "w11_deep_learning_cnn.html", "깊게 쌓으면 생기는 문제와 해법 — 딥러닝과 CNN", "기울기 소멸, 배치 정규화, 드롭아웃, 합성곱·풀링", 11, "3부", True),
  (12, "w12_rnn_lstm_gru.html", "순서를 기억하며 판단한다 — RNN·LSTM·GRU", "펼친 RNN, BPTT, 게이트", 12, "3부", True),
- (13, "w13_computer_vision.html", "사진에서 무엇을 어디에서 찾는다 — 컴퓨터 비전 응용", "ILSVRC 계보, 객체 검출, U-Net, GAN", 13, "4부", False),
+ (13, "w13_computer_vision.html", "사진에서 무엇을 어디에서 찾는다 — 컴퓨터 비전 응용", "ILSVRC 계보, 객체 검출, U-Net, GAN", 13, "4부", True),
  (14, "w14_nlp_llm.html", "글을 숫자로 바꿔 판단한다 — 자연어 처리와 대규모 언어 모델", "TF-IDF, Word2Vec, 어텐션, BERT, RAG", 14, "4부", False),
  (15, "w15_reinforcement_q.html", "해 보고 보상으로 배운다 — 강화학습과 Q-학습", "MDP, 가치함수, Q-학습, DQN", 15, "4부", False),
  ("기말", "final_boss.html", "최종 보스 — 현장 투입 허가 시험", "시아판 대 모아판, 전체", None, "보스", False),
