@@ -30,7 +30,7 @@ WEEKS = [
  (1, "w01_what_is_ml.html", "규칙 대신 데이터로 판단한다 — 머신러닝이란", "처리 과정, 벡터와 행렬, 분포, 오차와 교차검증, 과적합", 1, "1부", True),
  (2, "w02_classification_bayes_knn.html", "확률로 나눌까, 이웃에게 물을까 — 분류", "베이즈 결정규칙, 가우시안 판별함수, K-최근접 이웃", 2, "1부", True),
  (3, "w03_regression_linear_logistic.html", "선을 그어 값을 맞히고, 확률로 바꾼다 — 회귀", "최소제곱, 다변량 회귀, 로지스틱과 최대우도", 3, "1부", True),
- (4, "w04_clustering_kmeans_hierarchy.html", "정답 없이 비슷한 것끼리 묶는다 — 군집화", "K-평균, 계층적 군집화, 덴드로그램", 4, "1부", False),
+ (4, "w04_clustering_kmeans_hierarchy.html", "정답 없이 비슷한 것끼리 묶는다 — 군집화", "K-평균, 계층적 군집화, 덴드로그램", 4, "1부", True),
  (5, "w05_feature_pca_lda.html", "무엇을 볼지 줄인다 — 특징추출과 차원 축소", "PCA, LDA, MDS·t-SNE·Isomap", 5, "2부", False),
  (6, "w06_ensemble_bagging_boosting.html", "여럿이 모이면 더 잘 판단할까 — 앙상블", "배깅, 보팅, AdaBoost, 결합 방법", 6, "2부", False),
  (7, "w07_tree_random_forest.html", "질문을 이어 판단한다 — 결정 트리와 랜덤 포레스트", "지니 불순도, 정보 이득, 회귀 트리, 숲", 7, "2부", False),

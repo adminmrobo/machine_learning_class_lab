@@ -594,6 +594,22 @@ S.resid=function(sc,p){var s="",x0=60,y0=30,w=380,h=270,pts=sc.pts,xr=sc.xr,yr=s
  s+=T(ex,180,"잔차 제곱합 E",{s:12,a:"start",c:K.soft})+T(ex,206,big(E2),{s:20,a:"start",w:800,m:1,c:q>=1?K.green:K.txt});
  s+=T(ex,240,"주황 = 직선 위(+)",{s:11,a:"start",c:K.orange})+T(ex,258,"파랑 = 직선 아래(−)",{s:11,a:"start",c:K.cyan});return s};
 
+/* K-평균 단계: 점 색 = 군집, 대표 벡터(별)가 옮겨 간다 */
+S.kmsteps=function(sc,p){var s="",ZZ=sc.Z,st=sc.steps,x0=40,y0=26,w=380,h=300,xr=sc.xr,yr=sc.yr,X=function(v){return x0+w*(v-xr[0])/(xr[1]-xr[0])},Y=function(v){return y0+h-h*(v-yr[0])/(yr[1]-yr[0])};
+ var n=st.length,pos=seg(p,.05,.9)*(n+.5),k=Math.min(n-1,Math.floor(pos)),blank=pos<.4&&k===0&&sc.blank;s+=axes(x0,y0,w,h,{xl:sc.xl,yl:sc.yl});
+ var S0=st[k];ZZ.forEach(function(z,i){var c=blank?"#64748b":PAL[S0.lab[i]%PAL.length];s+=C(X(z[0]),Y(z[1]),3.4,c,{o:.85})});
+ S0.m.forEach(function(m,j){var prev=k>0?st[k-1].m[j]:m,t=ez(cl(pos-k,0,1)),mx=lerp(prev[0],m[0],t),my=lerp(prev[1],m[1],t);
+  s+=P("M"+r1(X(mx))+" "+r1(Y(my)-11)+"L"+r1(X(mx)+4)+" "+r1(Y(my)-3)+"L"+r1(X(mx)+11)+" "+r1(Y(my)-3)+"L"+r1(X(mx)+5)+" "+r1(Y(my)+2)+"L"+r1(X(mx)+7)+" "+r1(Y(my)+10)+"L"+r1(X(mx))+" "+r1(Y(my)+5)+"L"+r1(X(mx)-7)+" "+r1(Y(my)+10)+"L"+r1(X(mx)-5)+" "+r1(Y(my)+2)+"L"+r1(X(mx)-11)+" "+r1(Y(my)-3)+"L"+r1(X(mx)-4)+" "+r1(Y(my)-3)+"Z","#fff",1.4,1,PAL[j%PAL.length])});
+ var ex=x0+w+24;s+=T(ex,50,"반복",{s:12,a:"start",c:K.soft})+T(ex,76,blank?"시작 전":(k+1)+" / "+n,{s:20,a:"start",w:800,m:1,c:K.yellow});
+ s+=T(ex,112,"목적함수 J",{s:12,a:"start",c:K.soft})+T(ex,138,blank?"—":f(S0.J,2),{s:20,a:"start",w:800,m:1,c:k===n-1?K.green:K.txt});
+ if(sc.note)s+=T(ex,176,sc.note,{s:11,a:"start",c:K.soft});s+=T(ex,200,"★ = 대표 벡터(군집 평균)",{s:11,a:"start",c:K.soft});return s};
+/* 그림 색 묶기: 원래 그림과 K색 그림 */
+S.seg=function(sc,p){var s="",Hh=sc.H,Ww=sc.W,M=sc.m,img=sc._img,lab=sc._lab;if(!img){img=[];lab=[];for(var q0=0;q0<sc.img.length;q0+=6)img.push([parseInt(sc.img.substr(q0,2),16),parseInt(sc.img.substr(q0+2,2),16),parseInt(sc.img.substr(q0+4,2),16)]);for(q0=0;q0<sc.lab.length;q0++)lab.push(+sc.lab[q0]);sc._img=img;sc._lab=lab}var cs=Math.min(7,270/Ww),q=seg(p,.35,.8),ox=30,oy=60,ox2=ox+Ww*cs+40;
+ s+=T(ox,oy-14,"원래 그림(잡음 섞임)",{s:12,a:"start",c:K.soft})+T(ox2,oy-14,"색 "+M.length+"개로 묶은 그림",{s:12,a:"start",c:K.soft});
+ for(var i=0;i<Hh;i++)for(var j=0;j<Ww;j++){var k=i*Ww+j,c=img[k];s+=E("rect",{x:r1(ox+j*cs),y:r1(oy+i*cs),width:r1(cs+.3),height:r1(cs+.3),fill:"rgb("+c[0]+","+c[1]+","+c[2]+")"});
+  if(i*Ww+j<q*Hh*Ww){var m=M[lab[k]];s+=E("rect",{x:r1(ox2+j*cs),y:r1(oy+i*cs),width:r1(cs+.3),height:r1(cs+.3),fill:"rgb("+m[0]+","+m[1]+","+m[2]+")"})}}
+ M.forEach(function(m,j){s+=R(ox2+j*60,oy+Hh*cs+20,40,20,"rgb("+m[0]+","+m[1]+","+m[2]+")",{rx:4,o:q})});return s};
+
 /* ---------- 장면 재생기 ---------- */
 var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=null?[cfg.scenes[only]]:cfg.scenes;this.base=only!=null?only:0;this.i=0;this.t=0;this.play=!REDUCE;this.vis=false;this.last=0;this.hold=0;this.drawn=-1;

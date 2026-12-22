@@ -144,6 +144,37 @@ def w03():
     ])
 
 WEEKS[3] = w03
+
+# ---------------------------------------------------------------- 4주
+def w04():
+    D = P(4); Z = D.get("Z", []); st = D.get("steps", [])
+    sp = D.get("sp", []); spi = D.get("spi", []); SPN = {"Bream": "도미", "Parkki": "파르키", "Perch": "농어", "Pike": "강꼬치", "Roach": "로치", "Smelt": "빙어", "Whitefish": "화이트피시"}
+    Jk = D.get("J", {}); sil = D.get("sil", {}); Lk = D.get("links", {}); du = D.get("duel", {}); seg = D.get("seg", {})
+    xr = [-2.1, 2.3]; yr = [-2.6, 3.4]
+    true_steps = [dict(m=[], lab=spi, J=0)]
+    return dict(title="4주 — 정답 없이 비슷한 것끼리 묶는다", kicker=kicker(), scenes=[
+     dict(t="map", name="정답을 가리면 — 몸 모양만으로 보이는 무리", lv=1, dur=9, pts=[[a, b, c] for (a, b), c in zip(Z, spi)], xr=xr, yr=yr, xl="몸높이 비율(표준화)", yl="몸너비 비율(표준화)",
+          leg=[SPN[x] for x in sp], frames=[dict(t="색 = 정답 종(군집화에는 안 씀)", kv=[["물고기", "159마리"], ["특징", "2개(몸 모양)"]])],
+          cap=[[0, "몸높이 비율과 몸너비 비율로 159마리를 찍었습니다. 색은 정답 종이지만, 군집화에는 이 색을 쓰지 않습니다."], [.5, "색을 지우고 봐도 위(통통), 가운데(보통), 아래 왼쪽(날씬) 세 무리가 보입니다. 이걸 컴퓨터가 스스로 찾게 합니다."]]),
+     dict(t="kmsteps", name="K-평균 — 묶고, 평균으로 옮기고, 다시 묶는다", lv=2, dur=13, Z=Z, steps=st, xr=xr, yr=yr, blank=True, xl="몸높이 비율(표준화)", yl="몸너비 비율(표준화)", note="K = 3, 시작: 데이터 3개",
+          cap=[[0, "① 데이터 세 개를 골라 대표 벡터(★)로 삼습니다."], [.2, "② 모든 물고기를 가장 가까운 ★의 군집으로 묶습니다(색)."], [.45, "③ ★를 그 군집의 평균으로 옮깁니다. 그러면 다시 묶어야 할 물고기가 생깁니다."], [.75, f"④ 더는 바뀌지 않을 때 멈춥니다. 목적함수 J가 반복마다 줄었습니다({st[0]['J'] if st else 0} → {st[-1]['J'] if st else 0})."]]),
+     dict(t="bars", name="시작점 열 번 — 마지막 J(K = 4)", lv=3, dur=8, dec=2, max=62,
+          rows=[[f"시작 {i}", r[0], "orange" if r[0] > 30 else "teal", f"정답 일치 {r[2]}"] for i, r in enumerate(D.get("init", []))],
+          cap=[[0, "같은 데이터, 같은 K = 4인데 시작점만 바꿨습니다."], [.5, "열 번 중 네 번은 J ≈ 39에서 멈췄습니다(지역 최솟값). 여러 번 시작해 J가 가장 작은 것을 고릅니다."], [.8, "그런데 J가 가장 작은 결과가 정답과 가장 잘 맞지는 않았습니다 — 군집화가 줄이는 것은 J이지 '정답과의 차이'가 아닙니다."]]),
+     dict(t="lines", name="K는 몇 개? — J와 실루엣", lv=4, dur=9, xl="K = 1 → 8", yl="J (목적함수)", dec=0,
+          xt=[[i, k] for i, k in enumerate(Jk)], series=[["J", "cyan", list(Jk.values())]], mark=[2, "K = 3 (팔꿈치)"],
+          cap=[[0, "K를 늘리면 J는 늘 줄어듭니다(K = 159면 0). J만 보면 무조건 큰 K가 이깁니다."], [.5, f"줄어드는 기울기가 꺾이는 '팔꿈치'가 K = 3이고, 실루엣도 K = 3에서 가장 큽니다({sil.get('3', 0)})."]]),
+     dict(t="lines", name="계층적 군집화 — 합칠 때마다의 거리(Ward)", lv=5, dur=9, xl="마지막 12번의 합치기 → 하나로", yl="합치기 거리", dec=1,
+          xt=[[i, f"{13 - i}→{12 - i}"] for i in range(0, 12, 2)], series=[["Ward 합치기 거리", "orange", D.get("ward_last", [])]], mark=[10, "이 합치기 전에 자르면 K = 3"],
+          cap=[[0, "물고기 한 마리씩 159개 군집에서 시작해, 가장 가까운 두 군집을 계속 합칩니다."], [.5, "마지막 몇 번의 합치기 거리가 2.7 → 5.9 → 12.9 → 19.5로 크게 뜁니다. 멀리 떨어진 무리를 억지로 합치는 순간입니다."], [.8, f"그 직전, 세 군집이 남았을 때 자르면 됩니다(덴드로그램이 고른 K = {D.get('kstar', 3)})."]]),
+     dict(t="bars", name="연결 방식에 따라 — 정답 일치(K = 3)", lv=6, dur=8, max=1, dec=3,
+          rows=[["K-평균", du.get("km", 0), "red"], ["Ward 계층", Lk.get("ward", {}).get("ari", 0), "orange"], ["최단 연결", Lk.get("single", {}).get("ari", 0), "green"], ["최장 연결", Lk.get("complete", {}).get("ari", 0), "cyan"], ["평균 연결", Lk.get("average", {}).get("ari", 0), "teal"], ["중심 연결", Lk.get("centroid", {}).get("ari", 0), "violet"]],
+          cap=[[0, "같은 특징, 같은 K = 3. 정답(종)은 끝에서 맞춰 보기만 했습니다(조정 랜드 지수)."], [.5, f"최단 연결은 가까운 점을 줄줄이 이어 군집 크기가 {du.get('sgs', [])}처럼 한쪽으로 쏠립니다. K-평균과 Ward는 크기가 고른 둥근 군집을 만듭니다."]]),
+     dict(t="seg", name="응용 — 그림의 색을 네 개로 묶으면 영역이 나뉜다", lv=6, dur=9, H=seg.get("H", 2) // 2, W=seg.get("W", 2) // 2, img="".join("%02x%02x%02x" % tuple(seg["img"][i * seg["W"] + j]) for i in range(0, seg.get("H", 0), 2) for j in range(0, seg.get("W", 0), 2)) if seg else "000000", lab="".join(str(seg["lab"][i * seg["W"] + j]) for i in range(0, seg.get("H", 0), 2) for j in range(0, seg.get("W", 0), 2)) if seg else "0", m=seg.get("m", [[0, 0, 0]]), _raw=["img", "lab"],
+          cap=[[0, "잡음이 섞인 72 × 48 그림(하늘·좌판·물고기 셋, 이 시리즈에서 만든 그림)의 픽셀 3,456개를 (R, G, B) 점으로 봅니다(그림은 한 픽셀 걸러 보여 줌)."], [.4, "K-평균으로 색 네 개로 묶으면 하늘·좌판·주황 물고기·흰 물고기 영역이 저절로 나뉩니다(시작점 열 번 중 J 최소)."]]),
+    ])
+
+WEEKS[4] = w04
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()
