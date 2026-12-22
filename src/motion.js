@@ -628,6 +628,15 @@ S.tree=function(sc,p){var s="",N=sc.nodes,W=sc.w||660,top=40,dy=78,pos={},maxd=0
  if(sc.note&&p>.62)s+=T(W/2,top+(maxd+1)*dy-10,sc.note,{s:12.5,c:K.yellow,w:700});
  return s};
 
+/* 작은 그림들: 8×8 숫자 사진(hex) 또는 무게 지도(−1~1)를 격자로 늘어놓고 차례로 보인다 */
+S.imgs=function(sc,p){var s="",it=sc.items||[],n=it.length,cols=sc.cols||6,cs=sc.cs||9,gap=26,W=cols*(8*cs+gap),x0=(700-W)/2+gap/2,y0=30;
+ var k=Math.ceil(seg(p,0,.7)*n);
+ for(var q=0;q<Math.min(k,n);q++){var I=it[q],ox=x0+(q%cols)*(8*cs+gap),oy=y0+Math.floor(q/cols)*(8*cs+40);
+  for(var i=0;i<64;i++){var c;if(typeof I[0]==="string"){var v=parseInt(I[0].charAt(i),17)/16,g=Math.round(15+v*225);c="rgb("+g+","+g+","+g+")"}else{var w=I[0][i];c=w>=0?"rgba(251,146,60,"+Math.abs(w).toFixed(2)+")":"rgba(56,189,248,"+Math.abs(w).toFixed(2)+")"}
+   s+=R(ox+(i%8)*cs,oy+Math.floor(i/8)*cs,cs,cs,c,{rx:0})}
+  s+=R(ox-1,oy-1,8*cs+2,8*cs+2,"none",{st:K.line,sw:1,rx:2});s+=T(ox+4*cs,oy+8*cs+16,I[1],{s:12,c:I[2]?K[I[2]]:K.txt,w:700})}
+ return s};
+
 S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(seg(p,.05,.95)*n)),cs=22,ox=60,oy=70,ox2=360;
  function draw(v,x,y){var g="";for(var i=0;i<8;i++)for(var j=0;j<8;j++){var t=Math.max(0,Math.min(16,v[i*8+j]))/16;g+=R(x+j*cs,y+i*cs,cs-1,cs-1,"rgba(226,232,240,"+r2(t)+")",{rx:2})}return R(x-4,y-4,8*cs+7,8*cs+7,"#0f172a",{rx:6,st:K.line})+g}
  s+=T(ox,oy-16,"원래 사진 (숫자 "+sc.y0+")",{s:12,a:"start",c:K.soft})+draw(sc.x0,ox,oy);
