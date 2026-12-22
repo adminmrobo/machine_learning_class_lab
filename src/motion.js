@@ -610,6 +610,15 @@ S.seg=function(sc,p){var s="",Hh=sc.H,Ww=sc.W,M=sc.m,img=sc._img,lab=sc._lab;if(
   if(i*Ww+j<q*Hh*Ww){var m=M[lab[k]];s+=E("rect",{x:r1(ox2+j*cs),y:r1(oy+i*cs),width:r1(cs+.3),height:r1(cs+.3),fill:"rgb("+m[0]+","+m[1]+","+m[2]+")"})}}
  M.forEach(function(m,j){s+=R(ox2+j*60,oy+Hh*cs+20,40,20,"rgb("+m[0]+","+m[1]+","+m[2]+")",{rx:4,o:q})});return s};
 
+/* 숫자 사진 복원: 원본과 주성분 m개 복원 */
+S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(seg(p,.05,.95)*n)),cs=22,ox=60,oy=70,ox2=360;
+ function draw(v,x,y){var g="";for(var i=0;i<8;i++)for(var j=0;j<8;j++){var t=Math.max(0,Math.min(16,v[i*8+j]))/16;g+=R(x+j*cs,y+i*cs,cs-1,cs-1,"rgba(226,232,240,"+r2(t)+")",{rx:2})}return R(x-4,y-4,8*cs+7,8*cs+7,"#0f172a",{rx:6,st:K.line})+g}
+ s+=T(ox,oy-16,"원래 사진 (숫자 "+sc.y0+")",{s:12,a:"start",c:K.soft})+draw(sc.x0,ox,oy);
+ var m=ks[k],v=sc.rec[m],e=0;for(var i=0;i<64;i++)e+=Math.pow(v[i]-sc.x0[i],2);e=Math.sqrt(e/64);
+ s+=T(ox2,oy-16,"주성분 "+m+"개로 복원",{s:12,a:"start",c:K.yellow,w:700})+draw(v,ox2,oy);
+ s+=T(ox2,oy+8*cs+30,"픽셀 오차 "+f(e,2)+"  ·  설명 비율 "+f(sc.ratio[m-1]*100,1)+"%",{s:13,a:"start",m:1,c:K.txt});
+ for(i=0;i<n;i++)s+=R(ox+i*36,oy+8*cs+56,30,14,i<=k?K.yellow:K.grid,{rx:3})+T(ox+i*36+15,oy+8*cs+84,ks[i],{s:10.5,c:i===k?K.yellow:K.dim});return s};
+
 /* ---------- 장면 재생기 ---------- */
 var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=null?[cfg.scenes[only]]:cfg.scenes;this.base=only!=null?only:0;this.i=0;this.t=0;this.play=!REDUCE;this.vis=false;this.last=0;this.hold=0;this.drawn=-1;
