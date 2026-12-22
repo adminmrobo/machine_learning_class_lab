@@ -4,7 +4,7 @@
    숫자가 들어간 장면은 노트북에서 실제로 돌린 값(빌드 때 out/*.json에서 가져옴)이거나 같은 식을 브라우저에서 계산한 값입니다. */
 (function(){
 "use strict";
-var KO=["계단", "시그모이드 σ", "SiLU(스위시)", "고친 횟수", " 번", "에포크", "정확도", "빨간 테두리 = 지금 틀린 물고기", "직선 하나로 됨 ✓", "어떻게 돌려도 ✗", "직선 두 개(은닉 2) ✓", "손실", "정확도 ", "② 역전파: δ = (Wᵀδ) ⊙ φ′(z) — 오차를 거꾸로 나눔", "① 순전파: z = Wa + b,  a = φ(z)", "0차 · 스칼라", "1차 · 벡터", "2차 · 행렬", "3차 텐서", "차수 = 숫자 하나를 가리키는 데 필요한 번호의 개수", "물고기 159마리 × 특징 6개 = shape (159, 6) — 2차 텐서", "② 거꾸로 재생: 기울기(주황)를 연쇄법칙으로 곱해 내려간다", "① 녹화: 값(초록)을 앞으로 계산하며 기록한다", "+ 지름길", "+ x (지름길)", "가중치 w", "손실 J(w)", " → 밖으로 튐", "w ← w − η · dJ/dw   (걸음 ", "번)", "모멘텀", "네스테로프", "발산", "걸음 ", "필터(3×3)", "입력 ", " + 패딩 ", "출력 ", " (보폭 ", "창 안의 가장 큰 값 = ", "창 안의 평균 = ", "기울기 ", "② 거꾸로: 한 걸음마다 곱해지는 값이 1보다 작으면 기울기가 사라진다", "① 앞으로: hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)", "hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b) — 같은 가중치를 매 시점 다시 쓴다", "일대일", "사진 한 장 → 분류", "일대다", "사진 → 설명 문장", "다대일", "문장 → 감정 하나", "다대다", "번역(다 읽고 말하기)", "다대다(동시)", "단어마다 품사", "파랑 = 입력, 초록 = 순환 셀, 노랑 = 출력", "잊기", "쓰기", "새 내용", "내보내기", "잊기 문 f가 지난 기억을 얼마나 남길지 정합니다", "쓰기 문 i와 새 내용 g를 곱해 기억에 더할 몫을 만듭니다", "입력: 숫자 64개(8×8)", "인코더 (줄이기)", "요약 ", "개", "디코더 (되살리기)", "되살린 그림", "평균 제곱 오차 ", "잡음 z", "무작위 숫자", "위조범", "진짜 데이터", "손글씨 사진", "감별사", "가짜에 준 '진짜일 확률'", "초록 = 진짜의 분포, 주황 = 가짜의 분포 · ", "라운드", "D는 가짜를 가려내도록, G는 D를 속이도록 번갈아 배웁니다", "두 분포가 겹치면 D는 0.5로 찍을 수밖에 없습니다", "가중치 지도", "위치(행) × 차원(열) — PE(pos, 2i) = sin(pos/10000^(2i/d)), PE(pos, 2i+1) = cos(…)", "차원 ", "위치 ", "빠르게 도는 차원과 천천히 도는 차원을 섞으면 위치마다 다른 무늬가 됩니다", "온도 τ = ", "다음 글자 후보 다섯과 확률 (위 글의 마지막 한 글자만 봄)", "입력 7×7", "1층(3×3) 5×5", "2층(3×3) 3×3", "3×3을 두 번 쌓으면 입력의 5×5를 봅니다 (세 번이면 7×7)", "가중치: 3×3 두 번 = 18C²  대  5×5 한 번 = 25C²  → 28% 적고, 비선형 함수는 한 번 더", "층 1 출력", "층 2 출력", "층 3 출력", "x̂ = (x − 배치 평균) ÷ 배치 표준편차,  y = γ·x̂ + β", "층마다 출력의 평균·크기가 제각각 — 다음 층은 늘 새 눈금에 맞춰야 함", "y = wᵀx (사영한 값)", "방향", "분리도", "모집단 평균 ", "흔들림 ±", "번째", "검증", "학습", "평균 ", "결정경계 r = ", "기울기 w₁", "절편 w₀", "잔차 제곱합 E", "주황 = 직선 위(+)", "파랑 = 직선 아래(−)", "반복", "시작 전", "목적함수 J", "★ = 대표 벡터(군집 평균)", "원래 그림(잡음 섞임)", "색 ", "개로 묶은 그림", "원래 사진 (숫자 ", "주성분 ", "개로 복원", "픽셀 오차 ", "  ·  설명 비율 ", "하루봇 3 · 판단 편 시각화", "<div class=\"ms-b\"><button type=\"button\" class=\"ms-p\" aria-label=\"이전 장면\">◀</button><button type=\"button\" class=\"ms-pl\" aria-label=\"멈춤\">❚❚</button><button type=\"button\" class=\"ms-n\" aria-label=\"다음 장면\">▶</button><div class=\"ms-d\"></div><a class=\"ms-l\" href=\"#\"></a></div>", "단계 본문으로 ↓", "▶ 재생", "멈춤", "재생", "알 수 없는 장면: ", "장면 오류: ", "주", " (준비 중)", "시아", "모아", "다음 말을 예상"],STR=null;function Z(i){return (STR&&STR[i])||KO[i]}
+var KO=["계단", "시그모이드 σ", "SiLU(스위시)", "고친 횟수", " 번", "에포크", "정확도", "빨간 테두리 = 지금 틀린 물고기", "직선 하나로 됨 ✓", "어떻게 돌려도 ✗", "직선 두 개(은닉 2) ✓", "손실", "정확도 ", "② 역전파: δ = (Wᵀδ) ⊙ φ′(z) — 오차를 거꾸로 나눔", "① 순전파: z = Wa + b,  a = φ(z)", "0차 · 스칼라", "1차 · 벡터", "2차 · 행렬", "3차 텐서", "차수 = 숫자 하나를 가리키는 데 필요한 번호의 개수", "물고기 159마리 × 특징 6개 = shape (159, 6) — 2차 텐서", "② 거꾸로 재생: 기울기(주황)를 연쇄법칙으로 곱해 내려간다", "① 녹화: 값(초록)을 앞으로 계산하며 기록한다", "+ 지름길", "+ x (지름길)", "가중치 w", "손실 J(w)", " → 밖으로 튐", "w ← w − η · dJ/dw   (걸음 ", "번)", "모멘텀", "네스테로프", "발산", "걸음 ", "필터(3×3)", "입력 ", " + 패딩 ", "출력 ", " (보폭 ", "창 안의 가장 큰 값 = ", "창 안의 평균 = ", "기울기 ", "② 거꾸로: 한 걸음마다 곱해지는 값이 1보다 작으면 기울기가 사라진다", "① 앞으로: hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)", "hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b) — 같은 가중치를 매 시점 다시 쓴다", "일대일", "사진 한 장 → 분류", "일대다", "사진 → 설명 문장", "다대일", "문장 → 감정 하나", "다대다", "번역(다 읽고 말하기)", "다대다(동시)", "단어마다 품사", "파랑 = 입력, 초록 = 순환 셀, 노랑 = 출력", "잊기", "쓰기", "새 내용", "내보내기", "잊기 문 f가 지난 기억을 얼마나 남길지 정합니다", "쓰기 문 i와 새 내용 g를 곱해 기억에 더할 몫을 만듭니다", "입력: 숫자 64개(8×8)", "인코더 (줄이기)", "요약 ", "개", "디코더 (되살리기)", "되살린 그림", "평균 제곱 오차 ", "잡음 z", "무작위 숫자", "위조범", "진짜 데이터", "손글씨 사진", "감별사", "가짜에 준 '진짜일 확률'", "초록 = 진짜의 분포, 주황 = 가짜의 분포 · ", "라운드", "D는 가짜를 가려내도록, G는 D를 속이도록 번갈아 배웁니다", "두 분포가 겹치면 D는 0.5로 찍을 수밖에 없습니다", "가중치 지도", "위치(행) × 차원(열) — PE(pos, 2i) = sin(pos/10000^(2i/d)), PE(pos, 2i+1) = cos(…)", "차원 ", "위치 ", "빠르게 도는 차원과 천천히 도는 차원을 섞으면 위치마다 다른 무늬가 됩니다", "온도 τ = ", "다음 글자 후보 다섯과 확률 (위 글의 마지막 한 글자만 봄)", "입력 7×7", "1층(3×3) 5×5", "2층(3×3) 3×3", "3×3을 두 번 쌓으면 입력의 5×5를 봅니다 (세 번이면 7×7)", "가중치: 3×3 두 번 = 18C²  대  5×5 한 번 = 25C²  → 28% 적고, 비선형 함수는 한 번 더", "층 1 출력", "층 2 출력", "층 3 출력", "x̂ = (x − 배치 평균) ÷ 배치 표준편차,  y = γ·x̂ + β", "층마다 출력의 평균·크기가 제각각 — 다음 층은 늘 새 눈금에 맞춰야 함", "y = wᵀx (사영한 값)", "방향", "분리도", "모집단 평균 ", "흔들림 ±", "번째", "검증", "학습", "평균 ", "결정경계 r = ", "기울기 w₁", "절편 w₀", "잔차 제곱합 E", "주황 = 직선 위(+)", "파랑 = 직선 아래(−)", "반복", "시작 전", "목적함수 J", "★ = 대표 벡터(군집 평균)", "원래 그림(잡음 섞임)", "색 ", "개로 묶은 그림", "아니오", "예", "마리", "원래 사진 (숫자 ", "주성분 ", "개로 복원", "픽셀 오차 ", "  ·  설명 비율 ", "하루봇 3 · 판단 편 시각화", "<div class=\"ms-b\"><button type=\"button\" class=\"ms-p\" aria-label=\"이전 장면\">◀</button><button type=\"button\" class=\"ms-pl\" aria-label=\"멈춤\">❚❚</button><button type=\"button\" class=\"ms-n\" aria-label=\"다음 장면\">▶</button><div class=\"ms-d\"></div><a class=\"ms-l\" href=\"#\"></a></div>", "단계 본문으로 ↓", "▶ 재생", "멈춤", "재생", "알 수 없는 장면: ", "장면 오류: ", "주", " (준비 중)", "시아", "모아", "다음 말을 예상"],STR=null;function Z(i){return (STR&&STR[i])||KO[i]}
 var W=640,H=360;
 var K={bg:"#0b1220",panel:"#111a2e",grid:"#1e293b",line:"#334155",dim:"#64748b",txt:"#e2e8f0",soft:"#94a3b8",
  teal:"#2dd4bf",cyan:"#38bdf8",orange:"#fb923c",yellow:"#fde047",red:"#f87171",green:"#4ade80",violet:"#a78bfa",pink:"#f472b6"};
@@ -612,21 +612,38 @@ S.seg=function(sc,p){var s="",Hh=sc.H,Ww=sc.W,M=sc.m,img=sc._img,lab=sc._lab;if(
  M.forEach(function(m,j){s+=R(ox2+j*60,oy+Hh*cs+20,40,20,"rgb("+m[0]+","+m[1]+","+m[2]+")",{rx:4,o:q})});return s};
 
 /* 숫자 사진 복원: 원본과 주성분 m개 복원 */
+/* 결정 트리: 마디가 깊이 순서로 자라고, 한 마리의 길이 따라 내려간다 */
+S.tree=function(sc,p){var s="",N=sc.nodes,W=sc.w||660,top=40,dy=78,pos={},maxd=0,cols=sc.cols||PAL;
+ function lay(i,d,a,b){var x=(a+b)/2;pos[i]=[x,top+d*dy,d];if(d>maxd)maxd=d;var nd=N[i];if(nd.l>=0){lay(nd.l,d+1,a,x);lay(nd.r,d+1,x,b)}}
+ lay(0,0,20,W-20);var shown=seg(p,0,.6)*(maxd+1),path=[],q=sc.path||[];
+ var pp=seg(p,.62,.95)*q.length;
+ for(var i=0;i<N.length;i++){var nd=N[i],P0=pos[i];if(P0[2]>shown)continue;
+  if(nd.l>=0){[nd.l,nd.r].forEach(function(c,k){var P1=pos[c];if(P1[2]>shown)return;var on=q.indexOf(i)>=0&&q.indexOf(c)>=0&&q.indexOf(c)<pp;s+=L(P0[0],P0[1]+16,P1[0],P1[1]-16,on?K.yellow:K.line,on?3:1.6);
+   s+=T((P0[0]+P1[0])/2+(k?14:-14),(P0[1]+P1[1])/2,k?Z(119):Z(120),{s:11,c:K.soft})})}}
+ for(i=0;i<N.length;i++){nd=N[i];P0=pos[i];if(P0[2]>shown)continue;var leaf=nd.l<0,on=q.indexOf(i)>=0&&q.indexOf(i)<pp+1&&p>.62;
+  var mx=0,mk=0;nd.v.forEach(function(v,k){if(v>mx){mx=v;mk=k}});
+  var bw=Math.min(124,(W-40)/Math.pow(2,P0[2])-10);
+  s+=R(P0[0]-bw/2,P0[1]-16,bw,32,leaf?cols[mk%cols.length]:K.panel,{st:on?K.yellow:K.line,sw:on?3:1.2,rx:8,o:leaf?.9:1});
+  s+=T(P0[0],P0[1]+(leaf?5:-1),leaf?(sc.names||[])[mk]:(sc.F[nd.f]+" ≤ "+f(nd.th,3)),{s:bw<90?10.5:(leaf?12.5:11.5),w:700,c:leaf?"#0b1220":K.txt});
+  if(!leaf)s+=T(P0[0],P0[1]+12,nd.n+Z(121),{s:10,c:K.soft})}
+ if(sc.note&&p>.62)s+=T(W/2,top+(maxd+1)*dy-10,sc.note,{s:12.5,c:K.yellow,w:700});
+ return s};
+
 S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(seg(p,.05,.95)*n)),cs=22,ox=60,oy=70,ox2=360;
  function draw(v,x,y){var g="";for(var i=0;i<8;i++)for(var j=0;j<8;j++){var t=Math.max(0,Math.min(16,v[i*8+j]))/16;g+=R(x+j*cs,y+i*cs,cs-1,cs-1,"rgba(226,232,240,"+r2(t)+")",{rx:2})}return R(x-4,y-4,8*cs+7,8*cs+7,"#0f172a",{rx:6,st:K.line})+g}
- s+=T(ox,oy-16,Z(119)+sc.y0+")",{s:12,a:"start",c:K.soft})+draw(sc.x0,ox,oy);
+ s+=T(ox,oy-16,Z(122)+sc.y0+")",{s:12,a:"start",c:K.soft})+draw(sc.x0,ox,oy);
  var m=ks[k],v=sc.rec[m],e=0;for(var i=0;i<64;i++)e+=Math.pow(v[i]-sc.x0[i],2);e=Math.sqrt(e/64);
- s+=T(ox2,oy-16,Z(120)+m+Z(121),{s:12,a:"start",c:K.yellow,w:700})+draw(v,ox2,oy);
- s+=T(ox2,oy+8*cs+30,Z(122)+f(e,2)+Z(123)+f(sc.ratio[m-1]*100,1)+"%",{s:13,a:"start",m:1,c:K.txt});
+ s+=T(ox2,oy-16,Z(123)+m+Z(124),{s:12,a:"start",c:K.yellow,w:700})+draw(v,ox2,oy);
+ s+=T(ox2,oy+8*cs+30,Z(125)+f(e,2)+Z(126)+f(sc.ratio[m-1]*100,1)+"%",{s:13,a:"start",m:1,c:K.txt});
  for(i=0;i<n;i++)s+=R(ox+i*36,oy+8*cs+56,30,14,i<=k?K.yellow:K.grid,{rx:3})+T(ox+i*36+15,oy+8*cs+84,ks[i],{s:10.5,c:i===k?K.yellow:K.dim});return s};
 
 /* ---------- 장면 재생기 ---------- */
 var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=null?[cfg.scenes[only]]:cfg.scenes;this.base=only!=null?only:0;this.i=0;this.t=0;this.play=!REDUCE;this.vis=false;this.last=0;this.hold=0;this.drawn=-1;
  var mini=only!=null;el.classList.add("mstage");if(mini)el.classList.add("mini");
- el.innerHTML='<p class="ms-k">'+esc(cfg.kicker||Z(124))+'</p><h3 class="ms-t">'+esc(mini?this.sc[0].name:cfg.title||"")+'</h3><p class="ms-s"></p>'+
+ el.innerHTML='<p class="ms-k">'+esc(cfg.kicker||Z(127))+'</p><h3 class="ms-t">'+esc(mini?this.sc[0].name:cfg.title||"")+'</h3><p class="ms-s"></p>'+
   '<div class="ms-v"><svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label=""></svg></div><p class="ms-c" aria-live="polite"></p>'+
-  Z(125)+(mini?"":'<div class="ms-list"></div>');
+  Z(128)+(mini?"":'<div class="ms-list"></div>');
  this.svg=el.querySelector("svg");this.cap=el.querySelector(".ms-c");this.sub=el.querySelector(".ms-s");this.dots=el.querySelector(".ms-d");this.lk=el.querySelector(".ms-l");this.pl=el.querySelector(".ms-pl");
  if(mini){el.querySelector(".ms-p").style.display="none";el.querySelector(".ms-n").style.display="none"}
  for(var k=0;k<this.sc.length;k++){var d=document.createElement("i");d.innerHTML="<b></b>";d.title=this.sc[k].name;(function(k){d.addEventListener("click",function(){me.go(k)})})(k);this.dots.appendChild(d)}
@@ -641,14 +658,14 @@ Player.prototype.dur=function(){return (this.sc[this.i].dur||8)*1000};
 Player.prototype.go=function(k,keep){this.i=k;this.t=REDUCE?this.dur():0;this.hold=0;this.drawn=-1;var sc=this.sc[k];
  this.sub.textContent=(this.sc.length>1?(k+1<10?"0":"")+(k+1)+" / ":"")+(this.sc.length>1?sc.name:(sc.sub||""));
  this.svg.setAttribute("aria-label",sc.name+" — "+(sc.alt||sc.name));
- if(sc.lv){this.lk.style.display="";this.lk.href="#s"+sc.lv;this.lk.textContent=this.sc.length>1?sc.lv+Z(126):"";}else this.lk.style.display="none";
+ if(sc.lv){this.lk.style.display="";this.lk.href="#s"+sc.lv;this.lk.textContent=this.sc.length>1?sc.lv+Z(129):"";}else this.lk.style.display="none";
  if(this.sc.length===1)this.lk.style.display="none";
  var ls=this.el.querySelectorAll(".ms-list button");for(var j=0;j<ls.length;j++)ls[j].classList.toggle("on",j===k);
  var ds=this.dots.children;for(j=0;j<ds.length;j++){ds[j].classList.toggle("on",j<k);ds[j].firstChild.style.width=j<k?"100%":"0"}
  this.ui();this.draw()};
-Player.prototype.ui=function(){this.pl.textContent=this.play?"❚❚":Z(127);this.pl.setAttribute("aria-label",this.play?Z(128):Z(129))};
+Player.prototype.ui=function(){this.pl.textContent=this.play?"❚❚":Z(130);this.pl.setAttribute("aria-label",this.play?Z(131):Z(132))};
 Player.prototype.draw=function(){var sc=this.sc[this.i],p=cl(this.t/this.dur(),0,1),key=Math.round(p*400);if(key===this.drawn)return;this.drawn=key;
- var fn=S[sc.t];var out="";try{out=fn?fn(sc,p):T(320,180,Z(130)+sc.t,{})}catch(e){out=T(320,180,Z(131)+e.message,{c:K.red});if(window.console)console.error(e)}
+ var fn=S[sc.t];var out="";try{out=fn?fn(sc,p):T(320,180,Z(133)+sc.t,{})}catch(e){out=T(320,180,Z(134)+e.message,{c:K.red});if(window.console)console.error(e)}
  this.svg.innerHTML=out;var cap=sc.cap;if(Array.isArray(cap)){var c="";for(var j=0;j<cap.length;j++)if(p>=cap[j][0])c=cap[j][1];cap=c}
  if(this.cap.getAttribute("data-c")!==cap){this.cap.innerHTML=cap||"";this.cap.setAttribute("data-c",cap||"")}
  var d=this.dots.children[this.i];if(d)d.firstChild.style.width=(p*100).toFixed(1)+"%"};
@@ -663,10 +680,10 @@ function Cards(el,cfg){var me=this;el.classList.add("mstage");var ic=cfg.icons||
   a.innerHTML='<span class="n">'+c.w+'</span><span class="h">'+esc(c.h)+'</span><svg viewBox="0 0 120 54" width="100%" aria-hidden="true">'+(ICON[c.icon]?ICON[c.icon](0):"")+'</svg><span class="s">'+esc(c.s)+"</span>";box.appendChild(a);
   a.addEventListener("mouseenter",function(){me.k=k;me.paint()});return a});
  this.cards=cfg.cards;this.k=0;this.t=0;this.play=!REDUCE;this.vis=false;this.cap=el.querySelector(".ms-c");this.pl=el.querySelector(".ms-pl");
- this.pl.addEventListener("click",function(){me.play=!me.play;me.pl.textContent=me.play?"❚❚":Z(127)});
+ this.pl.addEventListener("click",function(){me.play=!me.play;me.pl.textContent=me.play?"❚❚":Z(130)});
  if("IntersectionObserver"in window)new IntersectionObserver(function(es){es.forEach(function(e){me.vis=e.isIntersecting})},{threshold:.2}).observe(el);else this.vis=true;this.paint()}
 Cards.prototype.paint=function(){var me=this;this.items.forEach(function(a,k){a.classList.toggle("on",k===me.k);var sv=a.querySelector("svg");var c=me.cards[k];if(ICON[c.icon])sv.innerHTML=ICON[c.icon](k===me.k?me.t:0)});
- var c=this.cards[this.k];this.cap.innerHTML="<b>"+c.w+(typeof c.w==="number"?Z(132):"")+"</b> "+esc(c.h)+" — "+esc(c.long||c.s)+(c.href?"":Z(133))};
+ var c=this.cards[this.k];this.cap.innerHTML="<b>"+c.w+(typeof c.w==="number"?Z(135):"")+"</b> "+esc(c.h)+" — "+esc(c.long||c.s)+(c.href?"":Z(136))};
 Cards.prototype.tick=function(now){var dt=this.last?Math.min(100,now-this.last):0;this.last=now;if(!(this.play&&this.vis&&!document.hidden))return;this.t+=dt/2600;if(this.t>=1){this.t=0;this.k=(this.k+1)%this.items.length}this.paint()};
 
 /* 작은 아이콘(카드용) — t: 0~1 움직임 */
@@ -678,13 +695,13 @@ var ICON={
  optim:function(t){var s="";for(var k=1;k<4;k++)s+=E("ellipse",{cx:60,cy:27,rx:14*k,ry:5*k,fill:"none",stroke:K.grid});var pp=optPath("momentum",1,12,.05,[-4.5,1.6],Math.max(1,Math.floor(40*t)),1);return s+P(poly(pp.map(function(q){return [60+q[0]*9,27-q[1]*9]})),K.orange,1.4)},
  conv:function(t){var s="";for(var i=0;i<5;i++)for(var j=0;j<5;j++)s+=R(10+j*9,6+i*9,8,8,"rgba(56,189,248,.25)",{rx:1});var k=Math.floor(t*9)%9;s+=R(10+(k%3)*9-1,6+Math.floor(k/3)*9-1,27,27,"none",{st:K.yellow,sw:1.5,rx:2});for(i=0;i<3;i++)for(j=0;j<3;j++)s+=R(80+j*10,14+i*10,9,9,i*3+j<=k?"rgba(251,146,60,.7)":"#1e293b",{rx:1});return s},
  lenet:function(t){var s="",B=[[10,36],[30,28],[48,20],[64,14],[80,10],[94,6],[106,4]];B.forEach(function(b,k){s+=R(b[0],27-b[1]/2,8,b[1],k<=t*7?"rgba(45,212,191,.6)":"#1e293b",{rx:1})});return s},
- boss:function(t){return T(60,34,"VS",{s:22,w:800,c:K.orange})+C(22,27,12,"#0f172a",{st:K.teal,sw:2})+C(98,27,12,"#0f172a",{st:K.pink,sw:2})+T(22,31,Z(134),{s:7,c:K.teal})+T(98,31,Z(135),{s:7,c:K.pink})+R(40,46,40*t,3,K.yellow,{rx:1})},
+ boss:function(t){return T(60,34,"VS",{s:22,w:800,c:K.orange})+C(22,27,12,"#0f172a",{st:K.teal,sw:2})+C(98,27,12,"#0f172a",{st:K.pink,sw:2})+T(22,31,Z(137),{s:7,c:K.teal})+T(98,31,Z(138),{s:7,c:K.pink})+R(40,46,40*t,3,K.yellow,{rx:1})},
  resnet:function(t){var s=R(14,20,22,14,"#1e293b",{st:K.teal,rx:3})+R(48,20,22,14,"#1e293b",{st:K.teal,rx:3})+arrow(36,27,48,27,K.line,1)+arrow(70,27,92,27,K.line,1)+C(98,27,6,"#0f172a",{st:K.yellow,sw:1.4})+T(98,30,"+",{s:9,c:K.yellow});return s+P("M8 27 C 8 4 98 4 98 21",K.orange,1.6,.4+.6*t)},
  ae:function(t){return E("path",{d:"M10 8 L52 22 L52 32 L10 46Z",fill:"rgba(45,212,191,.3)"})+E("path",{d:"M68 22 L110 8 L110 46 L68 32Z",fill:"rgba(251,146,60,"+r2(.1+.5*t)+")"})+R(54,21,12,12,K.yellow,{rx:2})},
  rnn:function(t){var s="";for(var i=0;i<4;i++){s+=R(8+i*28,18,20,18,i<=t*4?"rgba(45,212,191,.5)":"#1e293b",{st:K.teal,rx:3});if(i<3)s+=arrow(28+i*28,27,36+i*28,27,K.line,1)}return s},
  attn:function(t){var s="",x=[14,42,70,98],q=Math.floor(t*4)%4;for(var j=0;j<4;j++){s+=R(x[j]-11,38,22,10,"#1e293b",{st:K.cyan,rx:2});if(j!==q)s+=P("M"+x[q]+" 38 C"+x[q]+" 6 "+x[j]+" 6 "+x[j]+" 38",K.yellow,1+2*Math.abs(Math.sin(j+q)),.8)}return s},
  transformer:function(t){var s="";for(var k=0;k<4;k++)s+=R(30,6+k*11,60,9,k===Math.floor(t*4)%4?"rgba(253,224,71,.6)":"rgba(45,212,191,.25)",{st:K.teal,sw:.8,rx:2});return s},
- gpt:function(t){var w=Z(136),k=Math.floor(t*w.length);return T(10,22,w.slice(0,k+1)+"▍",{s:11,a:"start",c:"#fff"})+R(10,32,100*(.3+.6*Math.abs(Math.sin(t*6))),5,K.yellow,{rx:2})+R(10,41,60*(.4+.4*Math.abs(Math.cos(t*5))),5,K.teal,{rx:2})}
+ gpt:function(t){var w=Z(139),k=Math.floor(t*w.length);return T(10,22,w.slice(0,k+1)+"▍",{s:11,a:"start",c:"#fff"})+R(10,32,100*(.3+.6*Math.abs(Math.sin(t*6))),5,K.yellow,{rx:2})+R(10,41,60*(.4+.4*Math.abs(Math.cos(t*5))),5,K.teal,{rx:2})}
 };
 
 /* ---------- 시작 ---------- */

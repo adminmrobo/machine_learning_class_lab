@@ -611,6 +611,23 @@ S.seg=function(sc,p){var s="",Hh=sc.H,Ww=sc.W,M=sc.m,img=sc._img,lab=sc._lab;if(
  M.forEach(function(m,j){s+=R(ox2+j*60,oy+Hh*cs+20,40,20,"rgb("+m[0]+","+m[1]+","+m[2]+")",{rx:4,o:q})});return s};
 
 /* 숫자 사진 복원: 원본과 주성분 m개 복원 */
+/* 결정 트리: 마디가 깊이 순서로 자라고, 한 마리의 길이 따라 내려간다 */
+S.tree=function(sc,p){var s="",N=sc.nodes,W=sc.w||660,top=40,dy=78,pos={},maxd=0,cols=sc.cols||PAL;
+ function lay(i,d,a,b){var x=(a+b)/2;pos[i]=[x,top+d*dy,d];if(d>maxd)maxd=d;var nd=N[i];if(nd.l>=0){lay(nd.l,d+1,a,x);lay(nd.r,d+1,x,b)}}
+ lay(0,0,20,W-20);var shown=seg(p,0,.6)*(maxd+1),path=[],q=sc.path||[];
+ var pp=seg(p,.62,.95)*q.length;
+ for(var i=0;i<N.length;i++){var nd=N[i],P0=pos[i];if(P0[2]>shown)continue;
+  if(nd.l>=0){[nd.l,nd.r].forEach(function(c,k){var P1=pos[c];if(P1[2]>shown)return;var on=q.indexOf(i)>=0&&q.indexOf(c)>=0&&q.indexOf(c)<pp;s+=L(P0[0],P0[1]+16,P1[0],P1[1]-16,on?K.yellow:K.line,on?3:1.6);
+   s+=T((P0[0]+P1[0])/2+(k?14:-14),(P0[1]+P1[1])/2,k?"아니오":"예",{s:11,c:K.soft})})}}
+ for(i=0;i<N.length;i++){nd=N[i];P0=pos[i];if(P0[2]>shown)continue;var leaf=nd.l<0,on=q.indexOf(i)>=0&&q.indexOf(i)<pp+1&&p>.62;
+  var mx=0,mk=0;nd.v.forEach(function(v,k){if(v>mx){mx=v;mk=k}});
+  var bw=Math.min(124,(W-40)/Math.pow(2,P0[2])-10);
+  s+=R(P0[0]-bw/2,P0[1]-16,bw,32,leaf?cols[mk%cols.length]:K.panel,{st:on?K.yellow:K.line,sw:on?3:1.2,rx:8,o:leaf?.9:1});
+  s+=T(P0[0],P0[1]+(leaf?5:-1),leaf?(sc.names||[])[mk]:(sc.F[nd.f]+" ≤ "+f(nd.th,3)),{s:bw<90?10.5:(leaf?12.5:11.5),w:700,c:leaf?"#0b1220":K.txt});
+  if(!leaf)s+=T(P0[0],P0[1]+12,nd.n+"마리",{s:10,c:K.soft})}
+ if(sc.note&&p>.62)s+=T(W/2,top+(maxd+1)*dy-10,sc.note,{s:12.5,c:K.yellow,w:700});
+ return s};
+
 S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(seg(p,.05,.95)*n)),cs=22,ox=60,oy=70,ox2=360;
  function draw(v,x,y){var g="";for(var i=0;i<8;i++)for(var j=0;j<8;j++){var t=Math.max(0,Math.min(16,v[i*8+j]))/16;g+=R(x+j*cs,y+i*cs,cs-1,cs-1,"rgba(226,232,240,"+r2(t)+")",{rx:2})}return R(x-4,y-4,8*cs+7,8*cs+7,"#0f172a",{rx:6,st:K.line})+g}
  s+=T(ox,oy-16,"원래 사진 (숫자 "+sc.y0+")",{s:12,a:"start",c:K.soft})+draw(sc.x0,ox,oy);
