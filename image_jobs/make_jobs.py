@@ -170,6 +170,11 @@ add("lv_mid_ta", "X1 brings a box of seven fish kinds to be sorted. Sia's sortin
 add("lv_mid_tb", "X2 brings a huge stack of survey sheets. Moa picks favorite questions from the whole stack before testing, accidentally peeking at the test sheets; Sia keeps the test sheets sealed in an envelope. Dr spots the peek.", "1536x1024", "midterm_boss.html", "의뢰 B", "의뢰 B — X2의 고객 설문 해지 예측")
 add("lv_mid_tc", "X3 brings an enormous fish bigger than any seen before. Moa's forest of trees can only predict up to the biggest fish it has seen, while Sia's straight-line method extends to the giant. The fruit-fly researcher looks up at the giant fish.", "1536x1024", "midterm_boss.html", "의뢰 C", "의뢰 C — X3의 큰 물고기 무게 예측")
 
+add("ch_fin", "The final field-deployment exam: Harubot 3 with all 15 sockets glowing stands at the center of a stage. Sia and Moa each present their version; this time Moa raises a winner's flag while Sia studies her notes. X1, X2 and X3 hand over three request folders; Dr stamps a large approval seal (only a round shape). Haru beams with a full gauge.", "1536x1024", "final_boss.html", "최종 보스 머리 그림", "최종 보스 — 연구소 식구 그림")
+add("lv_fin_ta", "X1's factory camera shakes over a conveyor of boxes with handwritten digit shapes; the photos come out slightly shifted. Sia's reader works only on neat still photos and gets confused; Moa trains hers with slightly shifted photos and reads them correctly. Haru compares results.", "1536x1024", "final_boss.html", "기말 의뢰 A", "의뢰 A — X1의 공장 카메라 숫자 판독기")
+add("lv_fin_tb", "X2 shows a wave chart of yearly sunspot activity next to a satellite dish. Sia's forecast sneaks a peek at next year's page in a calendar (a small hand lifting a future page); Moa forecasts only from past pages. The fruit-fly researcher catches the peek with a magnifying glass.", "1536x1024", "final_boss.html", "기말 의뢰 B", "의뢰 B — X2의 내년 흑점 수 예측")
+add("lv_fin_tc", "X3's warehouse floor is slippery; a transport robot trained on a dry practice floor drives right along the edge of a conveyor gap and slips, while Moa's robot, trained on the slippery floor, takes a safer route one row away. AbaBot watches, surprised.", "1536x1024", "final_boss.html", "기말 의뢰 C", "의뢰 C — X3의 창고 운반 로봇")
+
 with open("jobs.jsonl", "w", encoding="utf-8") as f:
     for j in jobs: f.write(json.dumps(j, ensure_ascii=False) + "\n")
 print(len(jobs), "jobs")
