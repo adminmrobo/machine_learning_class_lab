@@ -4,7 +4,7 @@
    숫자가 들어간 장면은 노트북에서 실제로 돌린 값(빌드 때 out/*.json에서 가져옴)이거나 같은 식을 브라우저에서 계산한 값입니다. */
 (function(){
 "use strict";
-var KO=["계단", "시그모이드 σ", "SiLU(스위시)", "고친 횟수", " 번", "에포크", "정확도", "빨간 테두리 = 지금 틀린 물고기", "직선 하나로 됨 ✓", "어떻게 돌려도 ✗", "직선 두 개(은닉 2) ✓", "손실", "정확도 ", "② 역전파: δ = (Wᵀδ) ⊙ φ′(z) — 오차를 거꾸로 나눔", "① 순전파: z = Wa + b,  a = φ(z)", "0차 · 스칼라", "1차 · 벡터", "2차 · 행렬", "3차 텐서", "차수 = 숫자 하나를 가리키는 데 필요한 번호의 개수", "물고기 159마리 × 특징 6개 = shape (159, 6) — 2차 텐서", "② 거꾸로 재생: 기울기(주황)를 연쇄법칙으로 곱해 내려간다", "① 녹화: 값(초록)을 앞으로 계산하며 기록한다", "+ 지름길", "+ x (지름길)", "가중치 w", "손실 J(w)", " → 밖으로 튐", "w ← w − η · dJ/dw   (걸음 ", "번)", "모멘텀", "네스테로프", "발산", "걸음 ", "필터(3×3)", "입력 ", " + 패딩 ", "출력 ", " (보폭 ", "창 안의 가장 큰 값 = ", "창 안의 평균 = ", "기울기 ", "② 거꾸로: 한 걸음마다 곱해지는 값이 1보다 작으면 기울기가 사라진다", "① 앞으로: hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)", "hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b) — 같은 가중치를 매 시점 다시 쓴다", "일대일", "사진 한 장 → 분류", "일대다", "사진 → 설명 문장", "다대일", "문장 → 감정 하나", "다대다", "번역(다 읽고 말하기)", "다대다(동시)", "단어마다 품사", "파랑 = 입력, 초록 = 순환 셀, 노랑 = 출력", "잊기", "쓰기", "새 내용", "내보내기", "잊기 문 f가 지난 기억을 얼마나 남길지 정합니다", "쓰기 문 i와 새 내용 g를 곱해 기억에 더할 몫을 만듭니다", "입력: 숫자 64개(8×8)", "인코더 (줄이기)", "요약 ", "개", "디코더 (되살리기)", "되살린 그림", "평균 제곱 오차 ", "잡음 z", "무작위 숫자", "위조범", "진짜 데이터", "손글씨 사진", "감별사", "가짜에 준 '진짜일 확률'", "초록 = 진짜의 분포, 주황 = 가짜의 분포 · ", "라운드", "D는 가짜를 가려내도록, G는 D를 속이도록 번갈아 배웁니다", "두 분포가 겹치면 D는 0.5로 찍을 수밖에 없습니다", "가중치 지도", "위치(행) × 차원(열) — PE(pos, 2i) = sin(pos/10000^(2i/d)), PE(pos, 2i+1) = cos(…)", "차원 ", "위치 ", "빠르게 도는 차원과 천천히 도는 차원을 섞으면 위치마다 다른 무늬가 됩니다", "온도 τ = ", "다음 글자 후보 다섯과 확률 (위 글의 마지막 한 글자만 봄)", "입력 7×7", "1층(3×3) 5×5", "2층(3×3) 3×3", "3×3을 두 번 쌓으면 입력의 5×5를 봅니다 (세 번이면 7×7)", "가중치: 3×3 두 번 = 18C²  대  5×5 한 번 = 25C²  → 28% 적고, 비선형 함수는 한 번 더", "층 1 출력", "층 2 출력", "층 3 출력", "x̂ = (x − 배치 평균) ÷ 배치 표준편차,  y = γ·x̂ + β", "층마다 출력의 평균·크기가 제각각 — 다음 층은 늘 새 눈금에 맞춰야 함", "y = wᵀx (사영한 값)", "방향", "분리도", "모집단 평균 ", "흔들림 ±", "번째", "검증", "학습", "평균 ", "결정경계 r = ", "기울기 w₁", "절편 w₀", "잔차 제곱합 E", "주황 = 직선 위(+)", "파랑 = 직선 아래(−)", "반복", "시작 전", "목적함수 J", "★ = 대표 벡터(군집 평균)", "원래 그림(잡음 섞임)", "색 ", "개로 묶은 그림", "아니오", "예", "마리", "원래 사진 (숫자 ", "주성분 ", "개로 복원", "픽셀 오차 ", "  ·  설명 비율 ", "하루봇 3 · 판단 편 시각화", "<div class=\"ms-b\"><button type=\"button\" class=\"ms-p\" aria-label=\"이전 장면\">◀</button><button type=\"button\" class=\"ms-pl\" aria-label=\"멈춤\">❚❚</button><button type=\"button\" class=\"ms-n\" aria-label=\"다음 장면\">▶</button><div class=\"ms-d\"></div><a class=\"ms-l\" href=\"#\"></a></div>", "단계 본문으로 ↓", "▶ 재생", "멈춤", "재생", "알 수 없는 장면: ", "장면 오류: ", "주", " (준비 중)", "시아", "모아", "다음 말을 예상"],STR=null;function Z(i){return (STR&&STR[i])||KO[i]}
+var KO=["계단", "시그모이드 σ", "SiLU(스위시)", "고친 횟수", " 번", "에포크", "정확도", "빨간 테두리 = 지금 틀린 물고기", "직선 하나로 됨 ✓", "어떻게 돌려도 ✗", "직선 두 개(은닉 2) ✓", "손실", "정확도 ", "② 역전파: δ = (Wᵀδ) ⊙ φ′(z) — 오차를 거꾸로 나눔", "① 순전파: z = Wa + b,  a = φ(z)", "0차 · 스칼라", "1차 · 벡터", "2차 · 행렬", "3차 텐서", "차수 = 숫자 하나를 가리키는 데 필요한 번호의 개수", "물고기 159마리 × 특징 6개 = shape (159, 6) — 2차 텐서", "② 거꾸로 재생: 기울기(주황)를 연쇄법칙으로 곱해 내려간다", "① 녹화: 값(초록)을 앞으로 계산하며 기록한다", "+ 지름길", "+ x (지름길)", "가중치 w", "손실 J(w)", " → 밖으로 튐", "w ← w − η · dJ/dw   (걸음 ", "번)", "모멘텀", "네스테로프", "발산", "걸음 ", "필터(3×3)", "입력 ", " + 패딩 ", "출력 ", " (보폭 ", "창 안의 가장 큰 값 = ", "창 안의 평균 = ", "기울기 ", "② 거꾸로: 한 걸음마다 곱해지는 값이 1보다 작으면 기울기가 사라진다", "① 앞으로: hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)", "hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b) — 같은 가중치를 매 시점 다시 쓴다", "일대일", "사진 한 장 → 분류", "일대다", "사진 → 설명 문장", "다대일", "문장 → 감정 하나", "다대다", "번역(다 읽고 말하기)", "다대다(동시)", "단어마다 품사", "파랑 = 입력, 초록 = 순환 셀, 노랑 = 출력", "잊기", "쓰기", "새 내용", "내보내기", "잊기 문 f가 지난 기억을 얼마나 남길지 정합니다", "쓰기 문 i와 새 내용 g를 곱해 기억에 더할 몫을 만듭니다", "입력: 숫자 64개(8×8)", "인코더 (줄이기)", "요약 ", "개", "디코더 (되살리기)", "되살린 그림", "평균 제곱 오차 ", "잡음 z", "무작위 숫자", "위조범", "진짜 데이터", "손글씨 사진", "감별사", "가짜에 준 '진짜일 확률'", "초록 = 진짜의 분포, 주황 = 가짜의 분포 · ", "라운드", "D는 가짜를 가려내도록, G는 D를 속이도록 번갈아 배웁니다", "두 분포가 겹치면 D는 0.5로 찍을 수밖에 없습니다", "가중치 지도", "위치(행) × 차원(열) — PE(pos, 2i) = sin(pos/10000^(2i/d)), PE(pos, 2i+1) = cos(…)", "차원 ", "위치 ", "빠르게 도는 차원과 천천히 도는 차원을 섞으면 위치마다 다른 무늬가 됩니다", "온도 τ = ", "다음 글자 후보 다섯과 확률 (위 글의 마지막 한 글자만 봄)", "입력 7×7", "1층(3×3) 5×5", "2층(3×3) 3×3", "3×3을 두 번 쌓으면 입력의 5×5를 봅니다 (세 번이면 7×7)", "가중치: 3×3 두 번 = 18C²  대  5×5 한 번 = 25C²  → 28% 적고, 비선형 함수는 한 번 더", "층 1 출력", "층 2 출력", "층 3 출력", "x̂ = (x − 배치 평균) ÷ 배치 표준편차,  y = γ·x̂ + β", "층마다 출력의 평균·크기가 제각각 — 다음 층은 늘 새 눈금에 맞춰야 함", "y = wᵀx (사영한 값)", "방향", "분리도", "모집단 평균 ", "흔들림 ±", "번째", "검증", "학습", "평균 ", "결정경계 r = ", "기울기 w₁", "절편 w₀", "잔차 제곱합 E", "주황 = 직선 위(+)", "파랑 = 직선 아래(−)", "반복", "시작 전", "목적함수 J", "★ = 대표 벡터(군집 평균)", "원래 그림(잡음 섞임)", "색 ", "개로 묶은 그림", "아니오", "예", "마리", "원래 사진 (숫자 ", "주성분 ", "개로 복원", "픽셀 오차 ", "  ·  설명 비율 ", "하루봇 3 · 판단 편 시각화", "<div class=\"ms-b\"><button type=\"button\" class=\"ms-p\" aria-label=\"이전 장면\">◀</button><button type=\"button\" class=\"ms-pl\" aria-label=\"멈춤\">❚❚</button><button type=\"button\" class=\"ms-n\" aria-label=\"다음 장면\">▶</button><button type=\"button\" class=\"ms-sp\" aria-label=\"이전 계산 단계\">◁ 단계</button><button type=\"button\" class=\"ms-sn\" aria-label=\"다음 계산 단계\">단계 ▷</button><div class=\"ms-d\"></div><a class=\"ms-l\" href=\"#\"></a></div>", "단계 본문으로 ↓", "▶ 재생", "멈춤", "재생", "알 수 없는 장면: ", "장면 오류: ", "주", " (준비 중)", "시아", "모아", "다음 말을 예상"],STR=null;function Z(i){return (STR&&STR[i])||KO[i]}
 var W=640,H=360;
 var K={bg:"#0b1220",panel:"#111a2e",grid:"#1e293b",line:"#334155",dim:"#64748b",txt:"#e2e8f0",soft:"#94a3b8",
  teal:"#2dd4bf",cyan:"#38bdf8",orange:"#fb923c",yellow:"#fde047",red:"#f87171",green:"#4ade80",violet:"#a78bfa",pink:"#f472b6"};
@@ -659,6 +659,28 @@ S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(
  s+=T(ox2,oy+8*cs+30,Z(125)+f(e,2)+Z(126)+f(sc.ratio[m-1]*100,1)+"%",{s:13,a:"start",m:1,c:K.txt});
  for(i=0;i<n;i++)s+=R(ox+i*36,oy+8*cs+56,30,14,i<=k?K.yellow:K.grid,{rx:3})+T(ox+i*36+15,oy+8*cs+84,ks[i],{s:10.5,c:i===k?K.yellow:K.dim});return s};
 
+
+/* 과정 애니메이션 — 계산을 한 단계씩(단계 ◁ ▷로 넘김). steps:[{d:[도형…], clr}], bg:[도형…]
+   도형: ["r",x,y,w,h,채움,테두리,글,글색,글크기] ["c",x,y,r,채움,테두리,글] ["t",x,y,글,크기,색,정렬,굵기] ["l",x1,y1,x2,y2,색,굵기,점선]
+         ["a",x1,y1,x2,y2,색,굵기] ["p",[x,y,…],색,굵기,채움] ["mv",x1,y1,x2,y2,r,색,글] */
+function PC(c){return c==null?null:(K[c]||c)}
+function prim(q,o,u){var k=q[0],s="";o=o==null?1:o;
+ if(k==="r"){s+=R(q[1],q[2],q[3],q[4],PC(q[5])||K.panel,{st:PC(q[6])||null,sw:q[6]?1.6:null,o:o,rx:6});if(q[7]!=null&&q[7]!=="")s+=T(q[1]+q[3]/2,q[2]+q[4]/2+(q[9]||13)*.36,q[7],{s:q[9]||13,c:PC(q[8])||K.txt,o:o,w:700})}
+ else if(k==="c"){s+=C(q[1],q[2],q[3],PC(q[4])||K.teal,{st:PC(q[5])||null,sw:q[5]?2:null,o:o});if(q[6]!=null&&q[6]!=="")s+=T(q[1],q[2]+4.5,q[6],{s:12,c:"#0b1220",o:o,w:800})}
+ else if(k==="t")s+=T(q[1],q[2],q[3],{s:q[4]||13,c:PC(q[5])||K.txt,a:q[6]||"middle",w:q[7]||null,o:o});
+ else if(k==="l")s+=L(q[1],q[2],q[3],q[4],PC(q[5])||K.line,q[6]||1.6,o,q[7]||null);
+ else if(k==="a")s+=arrow(q[1],q[2],q[3],q[4],PC(q[5])||K.soft,q[6]||1.8,o);
+ else if(k==="p"){var d="";for(var i=0;i<q[1].length;i+=2)d+=(i?"L":"M")+r1(q[1][i])+" "+r1(q[1][i+1]);s+=P(d,PC(q[2])||K.teal,q[3]||2,o,PC(q[4])||null)}
+ else if(k==="mv"){var e=ez(u==null?1:u),x=lerp(q[1],q[3],e),y=lerp(q[2],q[4],e);s+=C(x,y,q[5]||7,PC(q[6])||K.yellow,{o:o});if(q[7])s+=T(x,y-(q[5]||7)-5,q[7],{s:12,c:PC(q[6])||K.yellow,w:700,o:o})}
+ return s}
+S.proc=function(sc,p){var st=sc.steps,n=st.length,x=p*n,k=Math.min(n-1,Math.floor(x)),q=Math.min(1,x-k),s="",i,j,from=0;
+ for(i=0;i<=k;i++)if(st[i].clr)from=i;
+ (sc.bg||[]).forEach(function(d){s+=prim(d,1)});
+ for(i=from;i<k;i++)st[i].d.forEach(function(d){s+=prim(d,1,1)});
+ var fa=ez(seg(q,0,.22)),mu=seg(q,.1,.7);st[k].d.forEach(function(d){s+=prim(d,d[0]==="mv"?1:fa,mu)});
+ for(j=0;j<n;j++)s+=C(W-16-(n-1-j)*14,14,4.2,j<=k?K.yellow:"#334155");
+ s+=T(W-24-(n-1)*14,18,(k+1)+" / "+n,{s:11,c:K.soft,a:"end"});
+ return s};
 /* ---------- 장면 재생기 ---------- */
 var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=null?[cfg.scenes[only]]:cfg.scenes;this.base=only!=null?only:0;this.i=0;this.t=0;this.play=!REDUCE;this.vis=false;this.last=0;this.hold=0;this.drawn=-1;
@@ -672,12 +694,16 @@ function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=n
  var ls=el.querySelector(".ms-list");if(ls)this.sc.forEach(function(s,k){var b=document.createElement("button");b.type="button";b.textContent=(k+1)+". "+s.name;b.addEventListener("click",function(){me.go(k)});ls.appendChild(b)});
  el.querySelector(".ms-p").addEventListener("click",function(){me.go((me.i-1+me.sc.length)%me.sc.length)});
  el.querySelector(".ms-n").addEventListener("click",function(){me.go((me.i+1)%me.sc.length)});
+ this.sp=el.querySelector(".ms-sp");this.sn=el.querySelector(".ms-sn");
+ function stepTo(dk){var sc=me.sc[me.i],n=sc.steps.length,k=Math.min(n-1,Math.floor(cl(me.t/me.dur(),0,.9999)*n));k=cl(k+dk,0,n-1);me.play=false;me.t=(k+.75)/n*me.dur();me.drawn=-1;me.draw();me.ui()}
+ this.sp.addEventListener("click",function(){stepTo(-1)});this.sn.addEventListener("click",function(){stepTo(1)});
  this.pl.addEventListener("click",function(){me.play=!me.play;if(me.play&&me.t>=me.dur())me.t=0;me.ui()});
  if(REDUCE)this.t=this.dur();
  if("IntersectionObserver"in window){new IntersectionObserver(function(es){es.forEach(function(e){me.vis=e.isIntersecting})},{threshold:.25}).observe(el)}else this.vis=true;
  this.go(0,true)}
 Player.prototype.dur=function(){return (this.sc[this.i].dur||8)*1000};
 Player.prototype.go=function(k,keep){this.i=k;this.t=REDUCE?this.dur():0;this.hold=0;this.drawn=-1;var sc=this.sc[k];
+ var isP=sc.t==="proc";this.sp.style.display=isP?"":"none";this.sn.style.display=isP?"":"none";if(isP&&REDUCE)this.t=.75/sc.steps.length*this.dur();
  this.sub.textContent=(this.sc.length>1?(k+1<10?"0":"")+(k+1)+" / ":"")+(this.sc.length>1?sc.name:(sc.sub||""));
  this.svg.setAttribute("aria-label",sc.name+" — "+(sc.alt||sc.name));
  if(sc.lv){this.lk.style.display="";this.lk.href="#s"+sc.lv;this.lk.textContent=this.sc.length>1?sc.lv+Z(129):"";}else this.lk.style.display="none";

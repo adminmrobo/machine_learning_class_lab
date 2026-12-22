@@ -658,25 +658,51 @@ S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(
  s+=T(ox2,oy+8*cs+30,"픽셀 오차 "+f(e,2)+"  ·  설명 비율 "+f(sc.ratio[m-1]*100,1)+"%",{s:13,a:"start",m:1,c:K.txt});
  for(i=0;i<n;i++)s+=R(ox+i*36,oy+8*cs+56,30,14,i<=k?K.yellow:K.grid,{rx:3})+T(ox+i*36+15,oy+8*cs+84,ks[i],{s:10.5,c:i===k?K.yellow:K.dim});return s};
 
+
+/* 과정 애니메이션 — 계산을 한 단계씩(단계 ◁ ▷로 넘김). steps:[{d:[도형…], clr}], bg:[도형…]
+   도형: ["r",x,y,w,h,채움,테두리,글,글색,글크기] ["c",x,y,r,채움,테두리,글] ["t",x,y,글,크기,색,정렬,굵기] ["l",x1,y1,x2,y2,색,굵기,점선]
+         ["a",x1,y1,x2,y2,색,굵기] ["p",[x,y,…],색,굵기,채움] ["mv",x1,y1,x2,y2,r,색,글] */
+function PC(c){return c==null?null:(K[c]||c)}
+function prim(q,o,u){var k=q[0],s="";o=o==null?1:o;
+ if(k==="r"){s+=R(q[1],q[2],q[3],q[4],PC(q[5])||K.panel,{st:PC(q[6])||null,sw:q[6]?1.6:null,o:o,rx:6});if(q[7]!=null&&q[7]!=="")s+=T(q[1]+q[3]/2,q[2]+q[4]/2+(q[9]||13)*.36,q[7],{s:q[9]||13,c:PC(q[8])||K.txt,o:o,w:700})}
+ else if(k==="c"){s+=C(q[1],q[2],q[3],PC(q[4])||K.teal,{st:PC(q[5])||null,sw:q[5]?2:null,o:o});if(q[6]!=null&&q[6]!=="")s+=T(q[1],q[2]+4.5,q[6],{s:12,c:"#0b1220",o:o,w:800})}
+ else if(k==="t")s+=T(q[1],q[2],q[3],{s:q[4]||13,c:PC(q[5])||K.txt,a:q[6]||"middle",w:q[7]||null,o:o});
+ else if(k==="l")s+=L(q[1],q[2],q[3],q[4],PC(q[5])||K.line,q[6]||1.6,o,q[7]||null);
+ else if(k==="a")s+=arrow(q[1],q[2],q[3],q[4],PC(q[5])||K.soft,q[6]||1.8,o);
+ else if(k==="p"){var d="";for(var i=0;i<q[1].length;i+=2)d+=(i?"L":"M")+r1(q[1][i])+" "+r1(q[1][i+1]);s+=P(d,PC(q[2])||K.teal,q[3]||2,o,PC(q[4])||null)}
+ else if(k==="mv"){var e=ez(u==null?1:u),x=lerp(q[1],q[3],e),y=lerp(q[2],q[4],e);s+=C(x,y,q[5]||7,PC(q[6])||K.yellow,{o:o});if(q[7])s+=T(x,y-(q[5]||7)-5,q[7],{s:12,c:PC(q[6])||K.yellow,w:700,o:o})}
+ return s}
+S.proc=function(sc,p){var st=sc.steps,n=st.length,x=p*n,k=Math.min(n-1,Math.floor(x)),q=Math.min(1,x-k),s="",i,j,from=0;
+ for(i=0;i<=k;i++)if(st[i].clr)from=i;
+ (sc.bg||[]).forEach(function(d){s+=prim(d,1)});
+ for(i=from;i<k;i++)st[i].d.forEach(function(d){s+=prim(d,1,1)});
+ var fa=ez(seg(q,0,.22)),mu=seg(q,.1,.7);st[k].d.forEach(function(d){s+=prim(d,d[0]==="mv"?1:fa,mu)});
+ for(j=0;j<n;j++)s+=C(W-16-(n-1-j)*14,14,4.2,j<=k?K.yellow:"#334155");
+ s+=T(W-24-(n-1)*14,18,(k+1)+" / "+n,{s:11,c:K.soft,a:"end"});
+ return s};
 /* ---------- 장면 재생기 ---------- */
 var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=null?[cfg.scenes[only]]:cfg.scenes;this.base=only!=null?only:0;this.i=0;this.t=0;this.play=!REDUCE;this.vis=false;this.last=0;this.hold=0;this.drawn=-1;
  var mini=only!=null;el.classList.add("mstage");if(mini)el.classList.add("mini");
  el.innerHTML='<p class="ms-k">'+esc(cfg.kicker||"하루봇 3 · 판단 편 시각화")+'</p><h3 class="ms-t">'+esc(mini?this.sc[0].name:cfg.title||"")+'</h3><p class="ms-s"></p>'+
   '<div class="ms-v"><svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label=""></svg></div><p class="ms-c" aria-live="polite"></p>'+
-  '<div class="ms-b"><button type="button" class="ms-p" aria-label="이전 장면">◀</button><button type="button" class="ms-pl" aria-label="멈춤">❚❚</button><button type="button" class="ms-n" aria-label="다음 장면">▶</button><div class="ms-d"></div><a class="ms-l" href="#"></a></div>'+(mini?"":'<div class="ms-list"></div>');
+  '<div class="ms-b"><button type="button" class="ms-p" aria-label="이전 장면">◀</button><button type="button" class="ms-pl" aria-label="멈춤">❚❚</button><button type="button" class="ms-n" aria-label="다음 장면">▶</button><button type="button" class="ms-sp" aria-label="이전 계산 단계">◁ 단계</button><button type="button" class="ms-sn" aria-label="다음 계산 단계">단계 ▷</button><div class="ms-d"></div><a class="ms-l" href="#"></a></div>'+(mini?"":'<div class="ms-list"></div>');
  this.svg=el.querySelector("svg");this.cap=el.querySelector(".ms-c");this.sub=el.querySelector(".ms-s");this.dots=el.querySelector(".ms-d");this.lk=el.querySelector(".ms-l");this.pl=el.querySelector(".ms-pl");
  if(mini){el.querySelector(".ms-p").style.display="none";el.querySelector(".ms-n").style.display="none"}
  for(var k=0;k<this.sc.length;k++){var d=document.createElement("i");d.innerHTML="<b></b>";d.title=this.sc[k].name;(function(k){d.addEventListener("click",function(){me.go(k)})})(k);this.dots.appendChild(d)}
  var ls=el.querySelector(".ms-list");if(ls)this.sc.forEach(function(s,k){var b=document.createElement("button");b.type="button";b.textContent=(k+1)+". "+s.name;b.addEventListener("click",function(){me.go(k)});ls.appendChild(b)});
  el.querySelector(".ms-p").addEventListener("click",function(){me.go((me.i-1+me.sc.length)%me.sc.length)});
  el.querySelector(".ms-n").addEventListener("click",function(){me.go((me.i+1)%me.sc.length)});
+ this.sp=el.querySelector(".ms-sp");this.sn=el.querySelector(".ms-sn");
+ function stepTo(dk){var sc=me.sc[me.i],n=sc.steps.length,k=Math.min(n-1,Math.floor(cl(me.t/me.dur(),0,.9999)*n));k=cl(k+dk,0,n-1);me.play=false;me.t=(k+.75)/n*me.dur();me.drawn=-1;me.draw();me.ui()}
+ this.sp.addEventListener("click",function(){stepTo(-1)});this.sn.addEventListener("click",function(){stepTo(1)});
  this.pl.addEventListener("click",function(){me.play=!me.play;if(me.play&&me.t>=me.dur())me.t=0;me.ui()});
  if(REDUCE)this.t=this.dur();
  if("IntersectionObserver"in window){new IntersectionObserver(function(es){es.forEach(function(e){me.vis=e.isIntersecting})},{threshold:.25}).observe(el)}else this.vis=true;
  this.go(0,true)}
 Player.prototype.dur=function(){return (this.sc[this.i].dur||8)*1000};
 Player.prototype.go=function(k,keep){this.i=k;this.t=REDUCE?this.dur():0;this.hold=0;this.drawn=-1;var sc=this.sc[k];
+ var isP=sc.t==="proc";this.sp.style.display=isP?"":"none";this.sn.style.display=isP?"":"none";if(isP&&REDUCE)this.t=.75/sc.steps.length*this.dur();
  this.sub.textContent=(this.sc.length>1?(k+1<10?"0":"")+(k+1)+" / ":"")+(this.sc.length>1?sc.name:(sc.sub||""));
  this.svg.setAttribute("aria-label",sc.name+" — "+(sc.alt||sc.name));
  if(sc.lv){this.lk.style.display="";this.lk.href="#s"+sc.lv;this.lk.textContent=this.sc.length>1?sc.lv+"단계 본문으로 ↓":"";}else this.lk.style.display="none";

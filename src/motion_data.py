@@ -601,7 +601,19 @@ def w14():
 WEEKS[14] = w14
 _cache = {}
 def get(week):
-    if week not in _cache: _cache[week] = WEEKS[week]()
+    """그 주의 장면 + 과정 애니메이션(procs.py). 과정 장면은 같은 단계의 결과 장면 앞에 둔다."""
+    if week not in _cache:
+        M = WEEKS[week]()
+        import procs as _PR
+        add = _PR.scenes(week)
+        if add:
+            base = M["scenes"]; last = 0; keyed = []
+            for i, sc in enumerate(base):
+                last = sc.get("lv") or last; keyed.append(((last, 1, i), sc))
+            for j, sc in enumerate(add):
+                keyed.append((((sc.get("lv") or 99), 0, j), sc))
+            M["scenes"] = [sc for _, sc in sorted(keyed, key=lambda z: z[0])]
+        _cache[week] = M
     return _cache[week]
 # ---------------------------------------------------------------- 번역 가능한 JSON 블록 + 엔진 화면 글
 import re as _re
