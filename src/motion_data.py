@@ -474,6 +474,39 @@ def w11():
     ])
 
 WEEKS[11] = w11
+
+def w12():
+    D = P(12); S = D.get("s", []); AR = D.get("ar", {}); HS = D.get("hs", []); BP = D.get("bptt", {}); M = D.get("mem", {}); FC = D.get("fc", {}); RM = D.get("rm", {})
+    yrs = D.get("years", []); nte = D.get("n_te", 60)
+    avg = lambda a: sum(a) / len(a) if a else 0
+    return dict(title="12주 — 순서를 기억하며 판단한다", kicker=kicker(), scenes=[
+     dict(t="lines", name="태양 흑점 수 309년 — 약 11년마다 오르내린다", lv=1, dur=10, xl=f"{yrs[0] if yrs else ''}년 → {yrs[-1] if yrs else ''}년", yl="흑점 수", dec=0, lo=0, hi=200,
+          xt=[[0, "1700"], [(len(S) - nte) // 2, "1949"], [(len(S) - 1) // 2, "2008"]], series=[["흑점 수", "yellow", S[::2]]], mark=[(len(S) - nte) // 2, "시험 시작"],
+          cap=[[0, "1700~2008년 해마다의 태양 흑점 수입니다. 순서가 바뀌면 의미가 사라지는 데이터 — 시계열입니다."], [.5, "약 11년 주기로 오르내리고, 봉우리 높이는 매번 다릅니다. 마지막 60년(1949~2008)을 시험용으로 남겼습니다."]]),
+     dict(t="bars", name="지난 p년의 가중합(자기회귀) — 시험 RMSE", lv=1, dur=9, max=60, dec=2,
+          rows=[["기준선: 학습 평균", D.get("base_mean", 0), "dim"], ["기준선: 작년 값", D.get("base_last", 0), "dim"]] + [[f"AR({k})", AR.get(k, 0), "teal" if k != "11" else "yellow"] for k in ["1", "2", "3", "5", "11", "22"]],
+          cap=[[0, "3주의 선형 회귀로 '지난 p년 → 다음 해'를 맞혔습니다. 작년 값만 그대로 써도 RMSE 32.90."], [.5, "p = 11(한 주기)에서 19.34로 가장 좋습니다. 다만 p를 사람이 정해야 하고, 그보다 먼 과거는 볼 수 없습니다."]]),
+     dict(t="lines", name="순환 신경망의 은닉 상태 — 11년을 읽으며 바뀐다", lv=2, dur=9, xl="시점 t = 1 → 11", yl="은닉 상태 값", dec=2, lo=-1, hi=1, xt=[[i, str(i + 1)] for i in range(11)],
+          series=[[f"은닉 {j + 1}", c, [h[j] for h in HS]] for j, c in enumerate(["teal", "orange", "cyan", "violet"])],
+          cap=[[0, "같은 무게 Wₓ·Wₕ로 한 해씩 읽습니다. 새 은닉 상태 = tanh(올해 입력 + 지난 은닉 상태)."], [.5, "은닉 상태는 지금까지 읽은 것의 요약(기억)입니다. 매개변수는 24개 — 몇 년을 읽든 같습니다(무작위 무게로 보인 원리)."]]),
+     dict(t="lines", name="시간을 거슬러 갈수록 — 기울기 크기(로그 눈금)", lv=3, dur=10, log=True, xl="거슬러 간 시점 수 1 → 39", yl="‖∂h_T / ∂h_t‖", xt=[[0, "1"], [19, "20"], [38, "39"]],
+          series=[[f"Wₕ 크기 {k}", c, BP.get(k, [])] for k, c in [("0.8", "red"), ("1.0", "orange"), ("3.0", "cyan")]],
+          cap=[[0, "오늘의 오차가 과거 시점의 은닉 상태에 미치는 영향을, 시점을 거슬러 가며 쟀습니다(무작위 순환 신경망, 원리 확인용)."], [.5, "Wₕ가 작으면 39걸음 앞에는 10⁻¹² — 먼 과거는 배울 수 없습니다(기울기 소실). 크면 줄지 않거나 터질 수 있습니다(폭발). 11주의 '깊이'가 여기서는 '시간'입니다."]]),
+     dict(t="bars", name="첫 값을 T걸음 뒤에 맞히기 — 시작값 세 번 평균", lv=4, dur=11, max=1, dec=3,
+          rows=[[f"T = {T} · {k}", avg(M.get(f"{T}-{k}", [])), c] for T in ["10", "40"] for k, c in [("RNN", "red"), ("LSTM", "green"), ("GRU", "cyan")]],
+          cap=[[0, "첫 값의 부호만 기억하고 나머지는 잡음인 수열에서, T걸음 뒤에 첫 값의 부호를 맞힙니다(원리 확인용 과제)."], [.5, "10걸음이면 셋 다 1.0. 40걸음이면 LSTM은 시작값 셋 모두 1.0, RNN은 셋 중 하나만 성공, GRU는 30에포크 안에 셋 다 실패했습니다."]]),
+     dict(t="bars", name="매개변수 수(은닉 16, 입력 1)", lv=5, dur=8, max=1200, dec=0,
+          rows=[[k, D.get("counts", {}).get(k, 0), c] for k, c in [("RNN", "red"), ("GRU", "cyan"), ("LSTM", "green")]],
+          cap=[[0, "문 하나마다 무게 한 벌이 필요합니다."], [.5, "RNN 288개, 문이 둘인 GRU 912개, 문이 셋 + 후보인 LSTM 1,152개(RNN의 네 배)."]]),
+     dict(t="lines", name="시험 60년(1949~2008) — 실제와 예측", lv=6, dur=11, xl="1949년 → 2008년", yl="흑점 수", dec=0, lo=0, hi=200, xt=[[0, "1949"], [nte - 1, "2008"]],
+          series=[["실제", "dim", D.get("yt", [])], ["AR(11)", "red", FC.get("AR", [])], ["LSTM", "green", FC.get("LSTM", [])], ["GRU", "cyan", FC.get("GRU", [])]],
+          cap=[[0, "같은 '지난 11년' 창으로 다음 해를 맞혔습니다."], [.5, f"RMSE: AR(11) {RM.get('AR', 0):.2f}, GRU {RM.get('GRU', 0):.2f}, LSTM {RM.get('LSTM', 0):.2f}, RNN {RM.get('RNN', 0):.2f}. 세 신경망과 가중합 한 번이 거의 같습니다. 가장 큰 1957년 봉우리(190.2)는 AR 185.8, GRU 168.2, LSTM 160.5로 예측했습니다."]]),
+     dict(t="bars", name="담판 — 가중합 한 번 대 기억 상자", lv=6, dur=9, max=60, dec=2,
+          rows=[["기준선: 학습 평균", D.get("base_mean", 0), "dim"], ["기준선: 작년 값", D.get("base_last", 0), "dim"], ["초파리: AR(11)", RM.get("AR", 0), "red"], ["주판봇: LSTM", RM.get("LSTM", 0), "green"]],
+          cap=[[0, "RMSE는 작을수록 좋습니다. 매개변수는 AR(11) 12개, LSTM 1,169개."], [.5, f"{RM.get('AR', 0):.2f} 대 {RM.get('LSTM', 0):.2f} — 초파리 승. 데이터가 300개 남짓이고 패턴이 한 주기 안에 있으면, 가중합 한 번이 기억 상자만큼 합니다."]]),
+    ])
+
+WEEKS[12] = w12
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()
