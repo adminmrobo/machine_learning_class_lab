@@ -639,6 +639,29 @@ def w15():
     ])
 
 WEEKS[15] = w15
+def wfin():
+    D = P("기말"); A = D.get("a", {}); B = D.get("b", {}); Cc = D.get("c", {})
+    import page_fin as _PF
+    ss, sm = sum(_PF.SCORE["sia"].values()), sum(_PF.SCORE["moa"].values())
+    G = dict(NR=4, NC=12, gap=Cc.get("gap", []), start=[3, 0], goal=[3, 11])
+    yrs = B.get("years", [])
+    return dict(title="최종 보스 — 현장 투입 허가 시험", kicker=kicker(), scenes=[
+     dict(t="bars", name="의뢰 A — 공장 카메라 숫자 판독", lv=2, dur=9, max=1, dec=3,
+          rows=[["시아판 · 깨끗한 시험 사진", A.get("sia_clean", 0), "dim"], ["시아판 · 카메라 사진(±1픽셀)", A.get("sia_cam", 0), "red"], ["모아판 · 깨끗한 시험 사진", A.get("moa_clean", 0), "dim"], ["모아판 · 카메라 사진(±1픽셀)", A.get("moa_cam", 0), "green"]],
+          cap=[[0, "X1의 카메라는 흔들려 사진이 위아래·좌우로 1픽셀쯤 어긋납니다. 시아판은 깨끗한 시험 사진으로만 쟀습니다."], [.5, f"깨끗한 사진은 시아판 {A.get('sia_clean', 0):.3f}로 더 높지만, 카메라 사진에서는 {A.get('sia_cam', 0):.3f}로 무너집니다. 합성곱 + 이동 증강의 모아판은 {A.get('moa_cam', 0):.3f}."]]),
+     dict(t="lines", name="의뢰 B — 1980년 이후 흑점 수와 두 예측", lv=3, dur=10, xl="연도", yl="흑점 수", dec=0, lo=0,
+          xt=[[i, str(y)] for i, y in enumerate(yrs) if i % 5 == 0], series=[["실제", "txt", B.get("true", [])], ["시아판(구할 수 있는 값으로)", "red", B.get("sia", [])], ["모아판(지난 11년 값)", "green", B.get("moa", [])]],
+          cap=[[0, f"시아판은 '앞뒤 5년 평균'(내년·내후년 값 포함)을 특징으로 써 검증 RMSE {B.get('sia_val', 0)}을 보고했습니다. 연말에 내년을 예측할 때는 그 값을 구할 수 없습니다."], [.5, f"구할 수 있는 값으로 실제로 써 보면 시아판 {B.get('sia_use', 0)}, 작년 값 그대로 {B.get('naive', 0)}, 모아판 {B.get('moa_use', 0)}."]]),
+     dict(t="gw", name="의뢰 C — 미끄러운 창고에서 두 로봇이 배운 길", lv=4, dur=10, **G, frames=[
+          dict(t="시아판: 미끄러짐 없는 시뮬레이터에서 배운 틈 옆 최단 길", path=Cc.get("sia_path", []), pc="red", kv=[f"실제 창고 사고 {Cc.get('sia_fall', 0):.3f}", f"평균 보상 {Cc.get('sia_real', 0)}"]),
+          dict(t="모아판: 미끄러짐 10%를 넣고 배운 한 줄 위 길", path=Cc.get("moa_path", []), pc="green", kv=[f"실제 창고 사고 {Cc.get('moa_fall', 0):.3f}", f"평균 보상 {Cc.get('moa_real', 0)}"])],
+          cap=[[0, "창고 바닥이 미끄러워 열 번에 한 번은 바퀴가 엉뚱한 쪽으로 갑니다. 시아판은 미끄러짐이 없는 시뮬레이터에서 배웠습니다."], [.5, f"실제 창고에서 1,000번 운반: 틈에 빠진 비율 시아판 {Cc.get('sia_fall', 0):.3f}, 모아판 {Cc.get('moa_fall', 0):.3f}."]]),
+     dict(t="bars", name="하루 기록표 — 합계", lv=5, dur=8, max=100, dec=0,
+          rows=[["시아판 하루", ss, "cyan"], ["모아판 하루", sm, "green"]],
+          cap=[[0, "퀴즈는 시아판 9문항, 모아판 7문항. 의뢰는 '사용 조건에서 쓸 수 있는 결과' 12점 + '과정·근거' 8점."], [.5, f"모아판 {sm} : 시아판 {ss} — 중간 보스와 승자가 바뀌었습니다. 하루봇 3 현장 투입 허가."]]),
+    ])
+
+WEEKS["기말"] = wfin
 _cache = {}
 def get(week):
     """그 주의 장면 + 과정 애니메이션(procs.py). 과정 장면은 같은 단계의 결과 장면 앞에 둔다."""
