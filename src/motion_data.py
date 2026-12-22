@@ -433,6 +433,47 @@ def w10():
     ])
 
 WEEKS[10] = w10
+
+def w11():
+    D = P(11); Dp = D.get("deep", {}); IN = D.get("init", {}); DR = D.get("drop", {}); OP = D.get("opt", {}); SH = D.get("sh", {})
+    def nrm(a):
+        m = max(abs(v) for v in a) or 1
+        return [round(v / m, 2) for v in a]
+    hx2f = lambda h: [round(int(c, 17) / 16, 2) for c in h]
+    dc = [["teal", "시그모이드"], ["orange", "tanh"], ["green", "ReLU + He"], ["violet", "시그모이드 + 배치 정규화"]]
+    pool = D.get("pool", [0] * 16)
+    pool8 = [pool[(i // 16) * 4 + (i % 8) // 2] for i in range(64)]
+    conv_items = [[D.get("img", "0" * 64), f"원래 사진(숫자 {D.get('y0', 0)})", None], [nrm(D.get("fv", [0] * 64)), "세로 경계 필터", "yellow"], [nrm(D.get("fh", [0] * 64)), "가로 경계 필터", "yellow"], [nrm(pool8), "세로 + 2×2 풀링", "cyan"]]
+    fm = [[v, f"필터 {j + 1}", None] for j, v in enumerate(D.get("fmap", []))]
+    return dict(title="11주 — 깊게 쌓으면 생기는 문제와 해법", kicker=kicker(), scenes=[
+     dict(t="lines", name="층별 기울기 크기 — 앞 층으로 갈수록", lv=1, dur=10, log=True, xl="1층(입력 쪽) → 9층(출력 쪽)", yl="무게 기울기의 크기", xt=[[i, str(i + 1)] for i in range(9)],
+          series=[["시그모이드 + N(0, 1)", "red", D.get("g_sig", [])], ["ReLU + He", "teal", D.get("g_relu", [])]],
+          cap=[[0, "은닉층 8개 신경망에서 10주의 역전파로 층마다 기울기 크기를 쟀습니다."], [.5, "시그모이드는 출력 쪽(9층) 2.32에서 입력 쪽(1층) 0.19로 열두 배 작아집니다. 층마다 σ′ ≤ 0.25를 곱하기 때문입니다. ReLU + He는 층마다 비슷합니다."]]),
+     dict(t="lines", name="은닉층 8개 — 활성화 함수에 따라 학습이 된다·안 된다", lv=1, dur=11, xl="에포크 1 → 30", yl="검증 정확도", dec=2, lo=0, hi=1, xt=[[0, "1"], [29, "30"]],
+          series=[[n, c, Dp.get(n, {}).get("va", [])] for c, n in dc],
+          cap=[[0, "같은 은닉층 8개, 같은 SGD(η = 0.1)로 활성화 함수만 바꿨습니다."], [.5, "시그모이드는 30에포크 내내 0.099 — 열 개 중 아무거나 찍는 수준에서 움직이지 않습니다. tanh 0.968, ReLU + He 0.976, 시그모이드에 배치 정규화를 더하면 0.968."]]),
+     dict(t="lines", name="초기화 — 층을 지나며 신호의 크기", lv=2, dur=10, log=True, xl="1층 → 8층(너비 256)", yl="층 출력의 표준편차", xt=[[i, str(i + 1)] for i in range(8)],
+          series=[[k, c, [max(v, 1e-4) for v in IN.get(k, [])]] for k, c in zip(IN.keys(), ["red", "orange", "cyan", "green"])],
+          cap=[[0, "무작위 입력을 은닉층 8개에 통과시키며 층 출력의 퍼짐(표준편차)을 쟀습니다."], [.5, "무게가 너무 작으면 신호가 0으로 사라지고(8층 0.0000), 너무 크면 tanh가 −1·1에 붙어 포화됩니다(0.97). Xavier·He는 층을 지나도 신호가 살아 있습니다."]]),
+     dict(t="lines", name="드롭아웃 — 검증 손실(학습 사진 300장, 큰 신경망)", lv=3, dur=11, xl="에포크 1 → 200", yl="검증 손실", dec=2, lo=0, hi=.4, xt=[[0, "1"], [99, "200"]],
+          series=[[f"드롭아웃 {k}", c, DR.get(k, {}).get("vl", [])[::2]] for k, c in [("0.0", "red"), ("0.3", "orange"), ("0.5", "green")]],
+          cap=[[0, "학습 사진을 300장으로 줄이고 256 × 2 은닉층으로 200에포크 학습했습니다."], [.5, "드롭아웃이 없으면 32에포크(0.111) 뒤 검증 손실이 다시 오릅니다. 뉴런 절반을 무작위로 끄면(0.5) 최저 0.081, 끝까지 0.091 — 시험 0.952 → 0.967."]]),
+     dict(t="lines", name="최적화기 — SGD · 모멘텀 · Adam", lv=4, dur=9, xl="에포크 1 → 30", yl="검증 손실", dec=2, lo=0, hi=2.4, xt=[[0, "1"], [29, "30"]],
+          series=[[k, c, OP.get(k, [])] for k, c in zip(OP.keys(), ["red", "cyan", "green"])],
+          cap=[[0, "같은 4층 ReLU 신경망을 세 가지 최적화기로 학습했습니다."], [.5, "SGD(η = 0.01)는 10에포크에 1.477로 느리고, 관성을 더한 모멘텀은 0.183, 무게마다 걸음을 조절하는 Adam은 0.199. 30에포크에는 모멘텀 0.128, Adam 0.100."]]),
+     dict(t="imgs", name="합성곱 — 필터를 밀며 곱해 더하면", lv=5, dur=10, items=conv_items, cols=4, cs=12,
+          cap=[[0, "3 × 3 필터를 8 × 8 사진 위로 한 픽셀씩 밀며 겹친 곳끼리 곱해 더합니다(패딩 1 → 출력도 8 × 8)."], [.5, "세로 경계 필터는 세로 획의 양쪽에서, 가로 경계 필터는 가로 획에서 크게 반응합니다(주황 +, 파랑 −). 2 × 2 최대 풀링은 크기를 반으로 줄입니다."]]),
+     dict(t="imgs", name="CNN 첫 층이 스스로 배운 필터 16장의 반응", lv=6, dur=10, items=fm, cols=8, cs=6,
+          cap=[[0, "학습한 CNN의 첫 합성곱 층에 시험 사진 한 장을 넣고 필터 16장의 출력(특징 지도)을 늘어놓았습니다."], [.5, "필터마다 반응하는 자리가 다릅니다. 사람이 세로·가로 필터를 정해 주지 않아도, 판정에 쓸모 있는 필터를 역전파로 배웠습니다."]]),
+     dict(t="bars", name="사진을 옮기면 — 다층 신경망 대 CNN", lv=6, dur=10, max=1, dec=3,
+          rows=sum([[[f"{int(k):+d}픽셀 · 다층", SH.get(k, [0, 0])[0], "red"], [f"{int(k):+d}픽셀 · CNN", SH.get(k, [0, 0])[1], "teal"]] for k in ["-1", "0", "1"]], []),
+          cap=[[0, "시험 사진을 좌우로 1픽셀 옮겨 다시 판정했습니다(학습은 옮기지 않은 사진으로)."], [.5, "옮기지 않으면 0.970 대 0.978로 비슷하지만, 1픽셀만 옮겨도 다층 신경망은 0.46~0.48, CNN은 0.61~0.73. 필터와 풀링이 작은 이동을 흡수합니다."]]),
+     dict(t="bars", name="담판 — 펴서 보기 대 2차원 그대로 보기", lv=6, dur=9, max=1, dec=3,
+          rows=[["기준선", D.get("base", 0), "dim"], ["초파리: 다층 신경망", SH.get("0", [0, 0])[0], "red"], ["주판봇: CNN", SH.get("0", [0, 0])[1], "green"], ["(참고) ±1픽셀 평균 · 다층", (SH.get("-1", [0, 0])[0] + SH.get("1", [0, 0])[0]) / 2, "dim"], ["(참고) ±1픽셀 평균 · CNN", (SH.get("-1", [0, 0])[1] + SH.get("1", [0, 0])[1]) / 2, "cyan"]],
+          cap=[[0, f"같은 학습 1,005장, Adam, 40에포크. 매개변수는 다층 {D.get('pm', 0):,}개, CNN {D.get('pc', 0):,}개."], [.5, "시험 540장에서 0.970 대 0.978 — 주판봇 승. 옮긴 사진에서는 차이가 훨씬 커집니다."]]),
+    ])
+
+WEEKS[11] = w11
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()

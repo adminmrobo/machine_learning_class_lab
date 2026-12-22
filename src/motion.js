@@ -629,7 +629,7 @@ S.tree=function(sc,p){var s="",N=sc.nodes,W=sc.w||660,top=40,dy=78,pos={},maxd=0
  return s};
 
 /* 작은 그림들: 8×8 숫자 사진(hex) 또는 무게 지도(−1~1)를 격자로 늘어놓고 차례로 보인다 */
-S.imgs=function(sc,p){var s="",it=sc.items||[],n=it.length,cols=sc.cols||6,cs=sc.cs||9,gap=26,W=cols*(8*cs+gap),x0=(700-W)/2+gap/2,y0=30;
+S.imgs=function(sc,p){var s="",it=sc.items||[],n=it.length,cols=sc.cols||6,cs=sc.cs||9,gap=26,W=cols*(8*cs+gap),x0=(640-W)/2+gap/2,y0=30;
  var k=Math.ceil(seg(p,0,.7)*n);
  for(var q=0;q<Math.min(k,n);q++){var I=it[q],ox=x0+(q%cols)*(8*cs+gap),oy=y0+Math.floor(q/cols)*(8*cs+40);
   for(var i=0;i<64;i++){var c;if(typeof I[0]==="string"){var v=parseInt(I[0].charAt(i),17)/16,g=Math.round(15+v*225);c="rgb("+g+","+g+","+g+")"}else{var w=I[0][i];c=w>=0?"rgba(251,146,60,"+Math.abs(w).toFixed(2)+")":"rgba(56,189,248,"+Math.abs(w).toFixed(2)+")"}
