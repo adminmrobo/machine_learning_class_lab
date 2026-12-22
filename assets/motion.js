@@ -561,7 +561,7 @@ S.map=function(sc,p){var s="",pts=sc.pts,fr=sc.frames,x0=40,y0=26,w=sc.w||380,h=
  var k=fr&&fr.length?Math.min(fr.length-1,Math.floor(seg(p,.05,.95)*fr.length)):-1,F=k>=0?fr[k]:null;
  if(F&&F.g){var g=F.g,n=g.length,m=g[0].length,cw=w/m,ch=h/n;for(var i=0;i<n;i++)for(var j=0;j<m;j++){var c=g[i].charCodeAt?g[i].charCodeAt(j)-48:g[i][j];if(c>=0)s+=R(x0+j*cw,y0+(n-1-i)*ch,cw+.4,ch+.4,cols[c%cols.length],{rx:0,o:.2})}}
  s+=axes(x0,y0,w,h,{xl:sc.xl,yl:sc.yl});
- var qp=seg(p,0,.15);pts.forEach(function(q,i){if(i/pts.length>qp*1.2)return;var bad=F&&F.bad&&F.bad.indexOf(i)>=0;s+=C(X(q[0]),Y(q[1]),q[3]?6:3.6,cols[q[2]%cols.length],{st:bad?K.red:(q[3]?"#fff":null),sw:bad||q[3]?2:null,o:.9})});
+ var qp=seg(p,0,.15);pts.forEach(function(q,i){if(i/pts.length>qp*1.2)return;var bad=F&&F.bad&&F.bad.indexOf(i)>=0;s+=C(X(q[0]),Y(q[1]),F&&F.ws?Math.min(10,2.2+2.4*Math.sqrt(F.ws[i])):(q[3]?6:3.6),cols[q[2]%cols.length],{st:bad?K.red:(q[3]?"#fff":null),sw:bad||q[3]?2:null,o:.9})});
  if(F&&F.lines)F.lines.forEach(function(ln){s+=L(X(ln[0]),Y(ln[1]),X(ln[2]),Y(ln[3]),K[ln[4]]||ln[4]||K.yellow,ln[5]||2.2,1,ln[6]||null)});
  if(F&&F.rings)F.rings.forEach(function(rg){s+=C(X(rg[0]),Y(rg[1]),rg[2]*w/(xr[1]-xr[0]),"none",{st:K[rg[3]]||K.yellow,sw:1.6})});
  var ex=x0+w+24;if(sc.leg)sc.leg.forEach(function(lg,i){s+=C(ex+6,40+i*20,5,cols[i%cols.length])+T(ex+18,44+i*20,lg,{s:11.5,a:"start"})});
