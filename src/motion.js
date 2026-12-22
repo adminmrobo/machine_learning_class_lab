@@ -583,6 +583,17 @@ S.bayes1d=function(sc,p){var s="",x0=50,y0=40,w=540,h=220,lo=sc.lo,hi=sc.hi,A=sc
  s+=R(x0+8,y0+2,12,4,K.orange,{rx:2})+T(x0+26,y0+7,sc.an+" × P = "+f(pa,2),{s:12,a:"start"})+R(x0+8,y0+20,12,4,K.cyan,{rx:2})+T(x0+26,y0+25,sc.bn+" × P = "+f(pb,2),{s:12,a:"start"});
  return s};
 
+/* 잔차: 점과 직선, 세로 막대(잔차)와 제곱의 넓이 */
+S.resid=function(sc,p){var s="",x0=60,y0=30,w=380,h=270,pts=sc.pts,xr=sc.xr,yr=sc.yr,ln=sc.line;
+ var X=function(v){return x0+w*(v-xr[0])/(xr[1]-xr[0])},Y=function(v){return y0+h-h*(v-yr[0])/(yr[1]-yr[0])};
+ s+=axes(x0,y0,w,h,{xl:sc.xl,yl:sc.yl});var q=ez(seg(p,.1,.4)),k=lerp(0,ln[0],q),b=lerp((yr[0]+yr[1])/2,ln[1],q);
+ s+=E("clipPath",{id:"rsc"},R(x0,y0,w,h,"#000"));s+=E("g",{"clip-path":"url(#rsc)"},L(X(xr[0]),Y(k*xr[0]+b),X(xr[1]),Y(k*xr[1]+b),K.yellow,2.4));
+ var E2=0,q2=seg(p,.45,.7);pts.forEach(function(pt){var yh=k*pt[0]+b,e=pt[1]-yh;E2+=e*e;
+  if(q2>0)s+=L(X(pt[0]),Y(pt[1]),X(pt[0]),Y(pt[1]-e*q2),e>0?K.orange:K.cyan,2.2);s+=C(X(pt[0]),Y(pt[1]),5,"#fff")});
+ var ex=470;s+=T(ex,60,"기울기 w₁",{s:12,a:"start",c:K.soft})+T(ex,84,f(k,2),{s:20,a:"start",w:800,m:1,c:K.yellow})+T(ex,116,"절편 w₀",{s:12,a:"start",c:K.soft})+T(ex,140,f(b,1),{s:20,a:"start",w:800,m:1});
+ s+=T(ex,180,"잔차 제곱합 E",{s:12,a:"start",c:K.soft})+T(ex,206,big(E2),{s:20,a:"start",w:800,m:1,c:q>=1?K.green:K.txt});
+ s+=T(ex,240,"주황 = 직선 위(+)",{s:11,a:"start",c:K.orange})+T(ex,258,"파랑 = 직선 아래(−)",{s:11,a:"start",c:K.cyan});return s};
+
 /* ---------- 장면 재생기 ---------- */
 var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=null?[cfg.scenes[only]]:cfg.scenes;this.base=only!=null?only:0;this.i=0;this.t=0;this.play=!REDUCE;this.vis=false;this.last=0;this.hold=0;this.drawn=-1;

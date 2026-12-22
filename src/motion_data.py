@@ -110,6 +110,40 @@ def w02():
     ])
 
 WEEKS[2] = w02
+
+# ---------------------------------------------------------------- 3주
+def w03():
+    D = P(3)
+    x7, y7 = D.get("x7", [0, 1]), D.get("y7", [0, 1]); I = D.get("interp", [0]); Ln = D.get("line", [0, 0])
+    pv = lambda c, x: float(np.polyval(c, x))
+    xs = [6 + 0.5 * i for i in range(73)]
+    tr = D.get("pts", []); fit = D.get("fit", [0, 0]); lg = D.get("lg", {})
+    sig = lambda u: 1 / (1 + math.exp(-u))
+    us = [-4 + 0.1 * i for i in range(81)]
+    m, b = D.get("m", 1), D.get("b", 0)
+    rr = D.get("rr", [])
+    return dict(title="3주 — 선을 그어 값을 맞히고, 확률로 바꾼다", kicker=kicker(), scenes=[
+     dict(t="xy", name="보간 대 회귀 — 농어 7마리", lv=1, dur=10, pts=[[a, c] for a, c in zip(x7, y7)], xr=[5, 46], yr=[-200, 1200], xl="길이(cm)", yl="무게(g)",
+          fits=[["6차 보간(모든 점을 지남)", "red", [[x, pv(I, x)] for x in xs]], ["1차 회귀(오차가 가장 작은 직선)", "yellow", [[x, pv(Ln, x)] for x in xs]]],
+          cap=[[0, "길이 순서로 고른 농어 7마리입니다."], [.4, "빨강: 7점을 모두 지나는 6차 곡선(보간). 점 사이에서 출렁이고, 40cm를 넘으면 곤두박질칩니다(45cm에서 −9,193g)."], [.7, "노랑: 모든 점을 지나지는 않지만 전체 경향을 나타내는 직선(회귀). 새 물고기에는 이쪽이 안전합니다."]]),
+     dict(t="resid", name="최소제곱 — 잔차 제곱의 합을 가장 작게", lv=2, dur=10, pts=[[a, c] for a, c in zip(x7, y7)], xr=[5, 43], yr=[-200, 1100], line=[D.get("w1", 0), D.get("w0", 0)], xl="길이(cm)", yl="무게(g)",
+          cap=[[0, "직선을 움직여 가며 점까지의 세로 거리(잔차)를 잽니다."], [.45, "잔차를 제곱해 모두 더한 E가 가장 작은 직선이 최소제곱 직선입니다."], [.75, f"w₁ = {D.get('w1', 0):.2f} g/cm, w₀ = {D.get('w0', 0):.1f} g. 잔차가 양 끝은 +, 가운데는 − — 직선이 무게의 휘어진 모양을 못 따라간다는 신호입니다."]]),
+     dict(t="xy", name="예측과 평가 — 7종 전체, 길이 하나", lv=3, dur=9, pts=[[a, c] for a, c, _ in tr], xr=[5, 66], yr=[-400, 1800], xl="길이(cm)", yl="무게(g)",
+          fits=[["학습 데이터 직선 ŷ = " + f"{fit[0]:.1f}x {fit[1]:+.0f}", "yellow", [[x, fit[0] * x + fit[1]] for x in [5, 66]]]],
+          cap=[[0, "학습 데이터 110마리로 직선을 긋습니다."], [.5, f"시험 RMSE {D.get('line_rmse', 0)}g, R² {D.get('r2', 0)}. 작은 물고기 {D.get('neg', 0)}마리는 무게가 음수로 예측됩니다 — 직선의 한계."]]),
+     dict(t="bars", name="다변량 회귀와 로그 변환 — 시험 RMSE(g)", lv=4, dur=9, dec=1, unit=" g",
+          rows=[["기준선(평균 무게)", D.get("base", 0), "dim"], ["길이 하나 직선", D.get("line_rmse", 0), "cyan"], ["측정값 3개 직선", D.get("rm3", 0), "teal"], ["측정값 5개 직선", D.get("rm5", 0), "green"], ["로그 측정값 3개", D.get("fly", 0), "orange"]],
+          cap=[[0, "같은 시험용 48마리, 무게 RMSE(작을수록 좋음)."], [.5, "측정값을 3개 → 5개로 늘려도 130 → 129g. 길이 세 개는 거의 같은 정보입니다(상관 0.99 이상)."], [.75, f"대신 로그를 씌워 '곱셈 관계'를 직선으로 펴면 {D.get('fly', 0)}g. 측정값 수보다 관계의 모양이 중요합니다."]]),
+     dict(t="lines", name="로지스틱 함수 — m은 가파름, b는 위치", lv=5, dur=9, xl="x (−4 → 4)", yl="φ(mx + b)", dec=1, lo=0, hi=1,
+          xt=[[0, "−4"], [40, "0"], [80, "4"]],
+          series=[["m=1, b=0", "cyan", [sig(u) for u in us]], ["m=2, b=1", "orange", [sig(2 * u + 1) for u in us]], ["m=1, b=1", "teal", [sig(u + 1) for u in us]], ["m=5, b=0", "yellow", [sig(5 * u) for u in us]]],
+          cap=[[0, "로지스틱 함수 φ(u) = 1/(1 + e⁻ᵘ)는 어떤 수든 0~1로 바꿉니다. u = mx + b(직선)를 넣으면 확률이 됩니다."], [.5, "m이 크면 가파르게(노랑), b가 크면 왼쪽으로 밀립니다(초록·주황). 확률 0.5인 곳 x = −b/m이 결정경계입니다."]]),
+     dict(t="xy", name="최대우도로 맞춘 로지스틱 — 로치(1) 대 농어(0)", lv=6, dur=9, pts=[[a, c] for a, c in rr], xr=[.22, .35], yr=[-.1, 1.1], xl="몸높이 비율 r", yl="P(로치 | r)",
+          fits=[[f"φ({m:.1f}·r {b:+.1f})", "yellow", [[x / 1000, sig(m * x / 1000 + b)] for x in range(220, 351, 2)]]],
+          cap=[[0, "점: 학습 데이터 52마리(위 = 로치, 아래 = 농어)."], [.5, f"로그 우도가 가장 커지는 m, b를 경사 상승으로 찾았습니다: m = {m:.1f}, b = {b:.1f}, 경계 r = {D.get('bd', 0):.3f}."], [.8, f"그런데 시험 정확도 {lg.get('r', {}).get('te', 0):.3f}은 기준선(농어만) {D.get('basecls', 0):.3f}보다 낮습니다. 측정값 3개를 쓰면 {lg.get('length2_cm+height_cm+width_cm', {}).get('te', 0):.3f}."]]),
+    ])
+
+WEEKS[3] = w03
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()
