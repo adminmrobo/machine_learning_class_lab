@@ -10,10 +10,10 @@ CELLS = [
 NR, NC = 4, 12; START, GOAL = (3, 0), (3, 11)
 GAP = {(3, c) for c in range(1, 11)}
 ACTS = [(-1, 0), (0, 1), (1, 0), (0, -1)]; ANAME = ["위", "오른쪽", "아래", "왼쪽"]
-def step(s, a):
+def step(s, a, gap=GAP):
     r, c = s; dr, dc = ACTS[a]
     r2, c2 = min(NR - 1, max(0, r + dr)), min(NC - 1, max(0, c + dc))
-    if (r2, c2) in GAP: return START, -100, False                    # 틈에 빠짐 → 큰 벌점, 출발점으로
+    if (r2, c2) in gap: return START, -100, False                    # 틈에 빠짐 → 큰 벌점, 출발점으로
     return (r2, c2), -1, (r2, c2) == GOAL                            # 한 걸음마다 −1(시간 비용)
 nS = NR * NC; sid = lambda s: s[0] * NC + s[1]
 print("상태", nS, "개 | 행동 4개(위·오른쪽·아래·왼쪽) | 한 걸음 −1, 틈 −100, 도착하면 끝")
@@ -50,13 +50,13 @@ print("출발점 가치 V(S) =", V[START], "→ 최단 13걸음")''',
  [("V(s) = maxₐ [ r(s, a) + γ V(s′) ]", "V2[r, c] = max(rw + gamma * (0 if dn else V[s2]) for s2, rw, dn in (step(s, a) for a in range(4)))", "지금 보상 + 도착한 곳의 가치가 가장 큰 행동의 값(벨만 최적 식)"),
   ("π(s) = argmaxₐ [ r + γ V(s′) ]", "P[r, c] = int(np.argmax([rw + (0 if dn else V[s2]) for s2, rw, dn in (step((r, c), a) for a in range(4))]))", "가치가 정해지면 가장 좋은 행동이 정책")]),
 
-("ql", "Q-학습 — 모델 없이 해 보며 표를 채운다", r'''def run(method="q", episodes=500, alpha=0.5, eps=0.1, seed=0, gamma=1.0, snaps=()):
+("ql", "Q-학습 — 모델 없이 해 보며 표를 채운다", r'''def run(method="q", episodes=500, alpha=0.5, eps=0.1, seed=0, gamma=1.0, snaps=(), bridge_at=None):
     rng = np.random.default_rng(seed); Q = np.zeros((nS, 4)); R = []; S = {}
     pick = lambda s: int(rng.integers(4)) if rng.random() < eps else int(rng.choice(np.flatnonzero(Q[sid(s)] == Q[sid(s)].max())))
     for ep in range(episodes):
-        s = START; a = pick(s); tot = 0
+        s = START; a = pick(s); tot = 0; gap = set() if bridge_at is not None and ep >= bridge_at else GAP   # bridge_at: 그 에피소드부터 틈을 덮음(배치 변경)
         for _ in range(500):
-            s2, r, done = step(s, a); tot += r; a2 = pick(s2)
+            s2, r, done = step(s, a, gap); tot += r; a2 = pick(s2)
             target = r if done else r + gamma * (Q[sid(s2)].max() if method == "q" else Q[sid(s2), a2])   # Q-학습: 다음 상태의 최댓값 / SARSA: 실제로 고른 다음 행동
             Q[sid(s), a] += alpha * (target - Q[sid(s), a])
             s, a = s2, a2
@@ -64,10 +64,10 @@ print("출발점 가치 V(S) =", V[START], "→ 최단 13걸음")''',
         R.append(tot)
         if ep + 1 in snaps: S[ep + 1] = Q.copy()
     return Q, np.array(R), S
-def greedy_path(Q, limit=60):
+def greedy_path(Q, limit=60, gap=GAP):
     s, path = START, [START]
     for _ in range(limit):
-        a = int(np.argmax(Q[sid(s)])); s, r, d = step(s, a); path.append(s)
+        a = int(np.argmax(Q[sid(s)])); s, r, d = step(s, a, gap); path.append(s)
         if d or r == -100: break
     return path
 SN = (1, 10, 50, 100, 500)
@@ -86,13 +86,21 @@ for e in [0.0, 0.05, 0.1, 0.3]:
     for sd in range(5):                                                # 시작값 다섯 번 평균
         Q_, R_, _ = run("q", eps=e, seed=sd); rs.append(R_); p_ = greedy_path(Q_); ok.append(p_[-1] == GOAL and len(p_) - 1 == 13)
     rs = np.array(rs); EPS[e] = (rs.mean(0), float(np.mean(ok)), float(rs[:, -100:].mean()))
-    print(f"ε = {e:4.2f}: 마지막 100에피소드 평균 보상 {EPS[e][2]:7.1f} | 탐험 없이 갈 때 최단 13걸음을 찾은 비율 {EPS[e][1]:.1f}")''',
+    print(f"ε = {e:4.2f}: 마지막 100에피소드 평균 보상 {EPS[e][2]:7.1f} | 탐험 없이 갈 때 최단 13걸음을 찾은 비율 {EPS[e][1]:.1f}")
+# ε = 0도 최단 길을 찾은 이유: 처음 Q가 0이고 한 걸음마다 −1이라, 안 가 본 행동(0)이 늘 더 좋아 보여 저절로 탐험(낙관적 초깃값)
+# 그럼 탐험은 언제 꼭 필요할까? — 250번째 에피소드부터 컨베이어 틈을 덮개로 덮어 맨 아래 줄이 안전해지면(배치 변경, 최단 11걸음)
+BR = {}
+for e in [0.0, 0.1]:
+    L_ = [len(greedy_path(run("q", eps=e, seed=sd, bridge_at=250)[0], gap=set())) - 1 for sd in range(5)]
+    BR[e] = L_
+    print(f"ε = {e:4.2f}: 틈을 덮은 뒤 탐험 없이 갈 때 걸음 수(시작값 다섯 번) {L_} — 최단은 11")''',
  [("ε 크면 많이 알아보지만 학습 중 보상↓, ε = 0이면 처음 찾은 길만 고집", "for e in [0.0, 0.05, 0.1, 0.3]:", "탐험과 이용의 균형")]),
 
-("dqn", "표 대신 신경망 — 심층 Q-신경망(DQN)", r'''def feat(s): return np.array([s[0] / (NR - 1), s[1] / (NC - 1)])            # 상태를 좌표 두 개로(표가 아니라 숫자로)
+("dqn", "표 대신 신경망 — 심층 Q-신경망(DQN)", r'''def feat(s):                                                           # 상태를 '몇째 줄'(4) + '몇째 열'(12) 표시 16개로 — 48가지 상태를 모두 외우지 않고 줄과 열로 나눠 봄
+    v = np.zeros(NR + NC); v[s[0]] = 1; v[NR + s[1]] = 1; return v
 class Net:
     def __init__(s, seed):
-        r = np.random.default_rng(seed); s.W = [r.normal(0, np.sqrt(2 / 2), (2, 64)), r.normal(0, np.sqrt(2 / 64), (64, 64)), r.normal(0, np.sqrt(2 / 64), (64, 4)) * .1]
+        r = np.random.default_rng(seed); s.W = [r.normal(0, np.sqrt(2 / 16), (NR + NC, 64)), r.normal(0, np.sqrt(2 / 64), (64, 64)), r.normal(0, np.sqrt(2 / 64), (64, 4)) * .1]
         s.b = [np.zeros(64), np.zeros(64), np.zeros(4)]; s.m = [np.zeros_like(p) for p in s.W + s.b]; s.v = [np.zeros_like(p) for p in s.W + s.b]; s.t = 0
     def fwd(s, X):
         h1 = np.maximum(0, X @ s.W[0] + s.b[0]); h2 = np.maximum(0, h1 @ s.W[1] + s.b[1]); return h1, h2, h2 @ s.W[2] + s.b[2]
@@ -126,14 +134,15 @@ def dqn(episodes=400, seed=0, gamma=0.99):
             if done: break
         R.append(tot)
     return net, np.array(R), np.array(L)
-net, Rd, Ld = dqn()
+net, Rd, Ld = dqn(episodes=500)
 Qn = np.array([net.q(feat((r, c))[None])[0] for r in range(NR) for c in range(NC)])
 pd = greedy_path(Qn)
 npar = sum(w.size for w in net.W) + sum(b.size for b in net.b)
-print("DQN 매개변수", npar, "개 (Q 표는", nS * 4, "개)")
+print("DQN 매개변수", npar, "개 (Q 표는", nS * 4, "개) — 이 작은 격자에서는 표가 훨씬 작음")
 print("DQN 처음 50에피소드 평균 보상", Rd[:50].mean().round(1), "| 마지막 50", Rd[-50:].mean().round(1))
 print("탐험 없이 신경망대로 가면:", len(pd) - 1, "걸음", "도착" if pd[-1] == GOAL else "실패")
-for n in [4 * 12, 40 * 120, 400 * 1200]: print(f"격자 상태 {n:,}개 → Q 표 {n * 4:,}개 / 신경망은 입력이 좌표 두 개라 그대로 {npar:,}개")''',
+for nr, nc in [(4, 12), (40, 120), (400, 1200)]:
+    print(f"격자 {nr} × {nc}: 상태 {nr * nc:,}개 → Q 표 {nr * nc * 4:,}개 / 같은 구조 신경망 {(nr + nc) * 64 + 64 + 64 * 64 + 64 + 64 * 4 + 4:,}개")''',
  [("손실 = ( Q_θ(s, a) − [ r + γ maxₐ′ Q_θ⁻(s′, a′) ] )²", "Y = np.array([b[2] for b in B]) + gamma * (1 - np.array([b[4] for b in B])) * tgt.q(X2).max(1)", "표 대신 신경망 θ가 Q를 냄 — 목표는 천천히 따라오는 목표 신경망 θ⁻로"),
   ("경험 재생: 지난 경험에서 무작위로 뽑아 학습", "B = [buf[i] for i in rng.integers(len(buf), size=64)]", "연달아 일어난 비슷한 경험만 배우는 것을 막음")]),
 
@@ -142,8 +151,9 @@ for m in ["sarsa", "q"]:
     rs, paths = [], []
     for sd in range(10):
         Q_, R_, _ = run(m, eps=0.1, seed=sd); rs.append(R_); paths.append(greedy_path(Q_))
-    rs = np.array(rs); res[m] = dict(curve=rs.mean(0), online=float(rs[:, 100:].mean()), falls=float((rs[:, 100:] <= -100).mean()), plen=float(np.mean([len(p) - 1 for p in paths])), path=paths[0])
-    print(f"{m:5s}: 학습 중(101~500번째) 평균 보상 {res[m]['online']:.1f} | 그 에피소드 중 틈에 빠진 비율 {res[m]['falls']:.3f} | 탐험 없이 갈 때 걸음 {res[m]['plen']:.1f}")
+    rs = np.array(rs); res[m] = dict(curve=rs.mean(0), online=float(rs[:, 100:].mean()), falls=float((rs[:, 100:] <= -100).mean()), plen=float(np.mean([len(p) - 1 for p in paths])), path=paths[0],
+                  ok=float(np.mean([p[-1] == GOAL for p in paths])), lens=[len(p) - 1 for p in paths])
+    print(f"{m:5s}: 학습 중(101~500번째) 평균 보상 {res[m]['online']:.1f} | 그 에피소드 중 틈에 빠진 비율 {res[m]['falls']:.3f} | 탐험을 끄고 갈 때 걸음(시작값 열 번) {res[m]['lens']} — 도착 비율 {res[m]['ok']:.1f}")
 print("기준선 — 늘 무작위로 움직이면 평균 보상:", round(float(np.mean([run('q', episodes=50, eps=1.0, seed=s)[1].mean() for s in range(3)])), 1))''',
  [("SARSA 목표 = r + γ Q(s′, a′)  (a′ = 실제로 고른 다음 행동)", 'Q[sid(s2), a2]', "탐험까지 포함한 '실제로 할 행동'으로 계산 — 실수할 수 있는 길을 피함")]),
 ]
@@ -158,9 +168,9 @@ _OUT.write_text(_js.dumps(dict(NR=NR, NC=NC, start=START, goal=GOAL, gap=sorted(
     vh=[[[round(float(v), 1) for v in row] for row in h] for h in VH[:16]], pv=PV.tolist(), vs=float(V[START]),
     qs={str(k): dict(v=_vmax(Q_), p=_pol(Q_), path=[list(p) for p in greedy_path(Q_)]) for k, Q_ in Sq.items()},
     rq=_d(Rq, 10), rq10=round(float(Rq[:10].mean()), 1), rq100=round(float(Rq[-100:].mean()), 1), lpq=len(pq) - 1,
-    eps={str(k): dict(c=_d(v[0], 10), ok=v[1], last=round(v[2], 1)) for k, v in EPS.items()},
+    eps={str(k): dict(c=_d(v[0], 10), ok=v[1], last=round(v[2], 1)) for k, v in EPS.items()}, br={str(k): v for k, v in BR.items()},
     rd=_d(Rd, 10), ld=_d(Ld[:len(Ld) // 100 * 100], len(Ld) // 100) if len(Ld) >= 100 else [], rd50=round(float(Rd[:50].mean()), 1), rdl=round(float(Rd[-50:].mean()), 1),
     qn=dict(v=_vmax(Qn), p=_pol(Qn), path=[list(p) for p in pd]), lpd=len(pd) - 1, okd=bool(pd[-1] == GOAL), npar=int(npar),
-    duel={m: dict(c=_d(r_["curve"], 10), online=round(r_["online"], 1), falls=round(r_["falls"], 3), plen=round(r_["plen"], 1), path=[list(p) for p in r_["path"]]) for m, r_ in res.items()},
+    duel={m: dict(c=_d(r_["curve"], 10), online=round(r_["online"], 1), falls=round(r_["falls"], 3), plen=round(r_["plen"], 1), ok=r_["ok"], lens=r_["lens"], path=[list(p) for p in r_["path"]]) for m, r_ in res.items()},
     toyq=2 + 0.5 * (-1 + 0.9 * 5 - 2)), ensure_ascii=False, default=float))
 '''

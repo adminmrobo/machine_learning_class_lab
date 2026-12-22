@@ -284,8 +284,8 @@ S.lines=function(sc,p){var s="",x0=56,y0=30,w=sc.w||540,h=250,se=sc.series,n=0,l
 
 /* 13) 막대 */
 S.bars=function(sc,p){var s="",R0=sc.rows,n=R0.length,x0=sc.lw||170,w=W-x0-90,bh=Math.min(30,(290-(n-1)*8)/n),y0=(H-(n*bh+(n-1)*8))/2+(sc.title?10:0),lg=sc.log;
- var mx=sc.max||Math.max.apply(null,R0.map(function(r){return r[1]})),mn=lg?Math.min.apply(null,R0.map(function(r){return r[1]}))/3:0;
- var Xv=function(v){return lg?w*(Math.log10(v)-Math.log10(mn))/(Math.log10(mx)-Math.log10(mn)):w*v/mx};
+ var mx=sc.max||Math.max.apply(null,R0.map(function(r){return sc.neg?Math.abs(r[1]):r[1]})),mn=lg?Math.min.apply(null,R0.map(function(r){return r[1]}))/3:0;
+ var Xv=function(v){return lg?w*(Math.log10(v)-Math.log10(mn))/(Math.log10(mx)-Math.log10(mn)):w*(sc.neg?Math.abs(v):v)/mx};
  if(sc.title)s+=T(320,22,sc.title,{s:13,w:700,c:K.soft});
  for(var i=0;i<n;i++){var r=R0[i],q=ez(seg(p,i/n*.7,i/n*.7+.3)),y=y0+i*(bh+8),col=K[r[2]]||r[2]||K.teal;
   s+=T(x0-10,y+bh/2+4,r[0],{s:12,a:"end",c:K.txt})+R(x0,y,Math.max(2,Xv(r[1])*q),bh,col,{rx:5,o:.9});
@@ -659,6 +659,21 @@ S.digits=function(sc,p){var s="",ks=sc.ks,n=ks.length,k=Math.min(n-1,Math.floor(
  for(i=0;i<n;i++)s+=R(ox+i*36,oy+8*cs+56,30,14,i<=k?K.yellow:K.grid,{rx:3})+T(ox+i*36+15,oy+8*cs+84,ks[i],{s:10.5,c:i===k?K.yellow:K.dim});return s};
 
 
+
+/* 격자 세계 — frames:[{v:값 표, p:행동 표(0 위·1 오른쪽·2 아래·3 왼쪽), path:[[r,c],…], t:제목}] */
+S.gw=function(sc,p){var s="",nr=sc.NR,nc=sc.NC,cs=Math.min(48,560/nc,250/nr),x0=(W-cs*nc)/2,y0=62,fr=sc.frames,n=fr.length,k=Math.min(n-1,Math.floor(p*n)),q=p*n-k,F=fr[k],gap={},i,r,c;
+ (sc.gap||[]).forEach(function(g){gap[g[0]+","+g[1]]=1});
+ var lo=sc.lo==null?-15:sc.lo,hi=sc.hi==null?0:sc.hi;
+ for(r=0;r<nr;r++)for(c=0;c<nc;c++){var x=x0+c*cs,y=y0+r*cs,key=r+","+c,isg=gap[key],v=F.v?F.v[r][c]:null;
+  s+=R(x,y,cs-2,cs-2,isg?"#7f1d1d":(v!=null?heat(v,lo,hi,"teal"):"#1e293b"),{rx:4});
+  var isS=r===sc.start[0]&&c===sc.start[1],isG=r===sc.goal[0]&&c===sc.goal[1];if(v!=null&&!isg&&!isS&&!isG&&cs>=34)s+=T(x+cs/2-1,y+12,f(v,0),{s:9.5,c:"#e2e8f0"});
+  if(F.p&&!isg&&!(r===sc.goal[0]&&c===sc.goal[1])){var a=F.p[r][c],dx=[0,1,0,-1][a],dy=[-1,0,1,0][a],cx=x+cs/2-1,cy=y+cs/2+(v!=null?5:-1),L2=cs*.24;s+=arrow(cx-dx*L2,cy-dy*L2,cx+dx*L2,cy+dy*L2,K.yellow,1.6,.85)}}
+ s+=T(x0+sc.start[1]*cs+cs/2,y0+sc.start[0]*cs+(F.p?13:cs/2+5),"S",{s:F.p?11:15,w:800,c:K.cyan});s+=T(x0+sc.goal[1]*cs+cs/2,y0+sc.goal[0]*cs+cs/2+5,"G",{s:15,w:800,c:"#0b1220"});
+ if(F.path){var m=Math.max(1,Math.round(seg(q,.15,.9)*F.path.length)),pts=F.path.slice(0,m).map(function(z){return [x0+z[1]*cs+cs/2-1,y0+z[0]*cs+cs/2-1]});
+  s+=P(poly(pts),F.pc?(K[F.pc]||F.pc):K.orange,3.2,.95);var e=pts[pts.length-1];s+=C(e[0],e[1],6,F.pc?(K[F.pc]||F.pc):K.orange)}
+ if(F.t)s+=T(W/2,40,F.t,{s:14,w:700,c:K.txt});
+ if(F.kv)F.kv.forEach(function(z,j){s+=T(x0+j*190,y0+nr*cs+34,z,{s:13,c:K.soft,a:"start"})});
+ return s};
 /* 과정 애니메이션 — 계산을 한 단계씩(단계 ◁ ▷로 넘김). steps:[{d:[도형…], clr}], bg:[도형…]
    도형: ["r",x,y,w,h,채움,테두리,글,글색,글크기] ["c",x,y,r,채움,테두리,글] ["t",x,y,글,크기,색,정렬,굵기] ["l",x1,y1,x2,y2,색,굵기,점선]
          ["a",x1,y1,x2,y2,색,굵기] ["p",[x,y,…],색,굵기,채움] ["mv",x1,y1,x2,y2,r,색,글] */

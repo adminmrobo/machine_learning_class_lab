@@ -42,7 +42,7 @@ WEEKS = [
  (12, "w12_rnn_lstm_gru.html", "순서를 기억하며 판단한다 — RNN·LSTM·GRU", "펼친 RNN, BPTT, 게이트", 12, "3부", True),
  (13, "w13_computer_vision.html", "사진에서 무엇을 어디에서 찾는다 — 컴퓨터 비전 응용", "ILSVRC 계보, 객체 검출, U-Net, GAN", 13, "4부", True),
  (14, "w14_nlp_llm.html", "글을 숫자로 바꿔 판단한다 — 자연어 처리와 대규모 언어 모델", "TF-IDF, Word2Vec, 어텐션, BERT, RAG", 14, "4부", True),
- (15, "w15_reinforcement_q.html", "해 보고 보상으로 배운다 — 강화학습과 Q-학습", "MDP, 가치함수, Q-학습, DQN", 15, "4부", False),
+ (15, "w15_reinforcement_q.html", "해 보고 보상으로 배운다 — 강화학습과 Q-학습", "MDP, 가치함수, Q-학습, DQN", 15, "4부", True),
  ("기말", "final_boss.html", "최종 보스 — 현장 투입 허가 시험", "시아판 대 모아판, 전체", None, "보스", False),
 ]
 PARTS = [("1부", "판단의 재료", "데이터만 보고 어떻게 나누고, 맞히고, 묶는가", "1~4주"),
