@@ -34,7 +34,7 @@ WEEKS = [
  (5, "w05_feature_pca_lda.html", "무엇을 볼지 줄인다 — 특징추출과 차원 축소", "PCA, LDA, MDS·t-SNE·Isomap", 5, "2부", True),
  (6, "w06_ensemble_bagging_boosting.html", "여럿이 모이면 더 잘 판단할까 — 앙상블", "배깅, 보팅, AdaBoost, 결합 방법", 6, "2부", True),
  (7, "w07_tree_random_forest.html", "질문을 이어 판단한다 — 결정 트리와 랜덤 포레스트", "지니 불순도, 정보 이득, 회귀 트리, 숲", 7, "2부", True),
- (8, "w08_svm_kernel.html", "가장 넓은 길을 낸다 — SVM과 커널", "최대 마진, 서포트 벡터, 슬랙, 커널 트릭", 8, "2부", False),
+ (8, "w08_svm_kernel.html", "가장 넓은 길을 낸다 — SVM과 커널", "최대 마진, 서포트 벡터, 슬랙, 커널 트릭", 8, "2부", True),
  ("중간", "midterm_boss.html", "중간 보스 — 첫 현장 의뢰", "시아판 대 모아판, 1~8주", None, "보스", False),
  (9, "w09_neural_network_mlp.html", "사람이 그리던 경계를 배우게 한다 — 신경망과 다층 퍼셉트론", "뉴런, 활성화, 퍼셉트론, MLP의 표현 능력", 9, "3부", False),
  (10, "w10_backprop_digits.html", "틀린 만큼 거꾸로 고친다 — 오류 역전파와 숫자 인식", "기울기 강하, 역전파 손계산, 숫자 인식", 10, "3부", False),
