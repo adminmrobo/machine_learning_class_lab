@@ -17,8 +17,7 @@ CHAR = {
  "Sia": ("sia", "Sia: adult woman in her twenties, long straight black hair, black long-sleeve work dress with a grey bow and a white frilled apron"),
  "Moa": ("moa", "Moa: adult woman in her twenties, long light-brown hair with a white frilled headpiece and a white ribbon above her left ear, mustard cardigan with a red bow, white frilled apron"),
  "X1": ("x1", "X1, X2, X3: three faceless all-black silhouette adult clients (one with a pink bow, one with round glasses, one with a cat-ear hood)"),
- "Harubot 3": (None, "Harubot 3: a friendly robot whose head is a desk monitor with an orange frame showing Haru's pixel face, with a chest 'judgment circuit board' of 15 round sockets arranged in rows of 4, 4, 4 and 3"),
-}
+ "Harubot 3": ("hb3", "Harubot 3: not a humanoid robot — an orange-framed desk monitor showing Haru's smiling face, connected by a short cable on its right side to a separate dark-green 'judgment circuit board' panel with 15 square sockets in rows of 4, 4, 4 and 3 (filled sockets hold small tool icons: notebook, scale, ruler, basket, lens, chair, tree, road sign, connection board, gear, compound-eye filter, memo, detection box, speech translator, compass); match the attached Harubot 3 reference picture exactly")}
 PAT = {"Dr": r"\bDr\b", "Haru": r"\bHaru\b(?!bot)", "the fruit-fly researcher": r"fruit-fly researcher", "AbaBot": r"\bAbaBot\b", "Sia": r"\bSia\b", "Moa": r"\bMoa\b", "X1": r"\bX[123]\b", "Harubot 3": r"Harubot 3"}
 def chars_in(s):
     return [CHAR[k] for k in CHAR if re.search(PAT[k], s)]
@@ -32,10 +31,10 @@ def add(key, scene, size, page, part, alt, cover=False):
     lines.append("Screens, papers, charts and signs show only simple shapes, lines and color blocks.")
     lines.append(BASE)
     refs = ["refs/style_cover_harubot2.png"] + ([] if key == "cover" else ["out:cover"])
-    refs += [f"refs/face_{r}.png" for r, _ in cs if r][:6]
+    cs = sorted(cs, key=lambda z: z[0] != "hb3"); refs += [("refs/harubot3_site.png" if r == "hb3" else f"refs/face_{r}.png") for r, _ in cs if r][:7]
     jobs.append(dict(key=key, size=size, refs=refs, prompt="\n".join(lines), page=page, part=part, alt=alt))
 
-add("cover", "A bright white lab. In the center stands Harubot 3 with its 15 empty glowing sockets on the chest board. From the left, the fruit-fly researcher runs in carrying one small glowing tool (a tiny notebook) to plug in; from the right, AbaBot hauls a huge stack of gadgets (a scale, a ruler, baskets, a magnifying lens) toward it. Haru holds her head in comic panic beside the robot. Dr leans in with a magnifying glass, fascinated. Sia and Moa clap at the side holding small toolboxes. In the far background X1, X2 and X3 watch with hopeful sparkles. Cheerful, busy, comedic mood.",
+add("cover", "A bright white lab. In the center stands Harubot 3 (the orange monitor with Haru's face, cabled to its dark-green circuit board whose 15 sockets are still empty and glowing). From the left, the fruit-fly researcher runs in carrying one small glowing tool (a tiny notebook) to plug in; from the right, AbaBot hauls a huge stack of gadgets (a scale, a ruler, baskets, a magnifying lens) toward it. Haru holds her head in comic panic beside the robot. Dr leans in with a magnifying glass, fascinated. Sia and Moa clap at the side holding small toolboxes. In the far background X1, X2 and X3 watch with hopeful sparkles. Cheerful, busy, comedic mood.",
     "1536x1024", "index.html", "처음 화면 표지", "하루봇 3 · 판단 편 표지 — 판단 회로판의 빈자리 열다섯에 도구를 끼우려는 연구소 식구들", cover=True)
 
 W = {
