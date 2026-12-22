@@ -357,6 +357,48 @@ def wmid():
     ])
 
 WEEKS["중간"] = wmid
+
+def w09():
+    import math
+    D = P(9); BP = D.get("bp", {}); H = D.get("hid", {}); AP = D.get("ap", {})
+    def grid(g): return [g[r * 40:(r + 1) * 40] for r in range(40)]
+    eb = BP.get("errs", []); eg = D.get("errs_g", [])[:len(eb)]
+    pf = [dict(t=f"{k}번째 에포크 뒤", lines=[(BP["snap"][k] + ["yellow", 2.8])] if BP.get("snap", {}).get(k) else [], kv=[["이번 에포크의 틀린 물고기", str(eb[int(k) - 1]) if int(k) - 1 < len(eb) else "0", "yellow"]]) for k in ["1", "5", "20", str(len(eb))] if k in BP.get("snap", {})]
+    gcols = ["#38bdf8", "#fb923c"]
+    gb = dict(pts=D.get("gpts", []), xr=[-.02, 1.02], yr=[-.02, 1.02], cols=gcols, leg=["횟감 아님", "횟감(200~700g)"], xl="길이(표준화)", yl="높이(표준화)")
+    hf = [dict(t=f"은닉 뉴런 {k}개", g=grid(H[k]["g"]), lines=[(L + ["yellow", 2, "6 4"]) for L in H[k]["lines"] if L], kv=[["학습 · 시험", f"{H[k]['tr']:.3f} · {H[k]['te']:.3f}", "yellow"]]) for k in ["1", "2", "3", "8"] if k in H]
+    zz = [-3 + i * .1 for i in range(61)]
+    xg = D.get("xor", "0" * 1600)
+    xorpts = [[(x + .3) / 1.6, (y + .3) / 1.6, c] for (x, y), c in zip([(0, 0), (0, 1), (1, 0), (1, 1)], [0, 1, 1, 0])]
+    def xl(c):
+        k = (c + .6) / 1.6
+        return [0, k, k, 0] if k <= 1 else [k - 1, 1, 1, k - 1]
+    ax = AP.get("x", []); stp = max(1, len(ax) // 60)
+    return dict(title="9주 — 사람이 그리던 경계를 배우게 한다", kicker=kicker(), scenes=[
+     dict(t="lines", name="퍼셉트론 학습 — 틀린 수가 0이 되면 멈춘다", lv=2, dur=10, xl=f"에포크 1 → {len(eb)}", yl="그 에포크에 틀린 물고기 수", dec=0, lo=0, hi=22, xt=[[0, "1"], [len(eb) - 1, str(len(eb))]],
+          series=[["도미 대 파르키(직선으로 갈림)", "teal", eb], ["횟감 등급(직선으로 안 갈림)", "red", eg]],
+          cap=[[0, "틀린 물고기가 나올 때마다 w ← w + η(t − y)x로 고칩니다."], [.5, f"도미·파르키는 {len(eb)}번째 에포크에서 0이 되어 멈춥니다(수렴 정리). 횟감 등급은 18~21마리 사이를 영원히 오갑니다 — 직선 하나로는 갈리지 않기 때문입니다."]]),
+     dict(t="map", name="퍼셉트론의 선이 움직인다", lv=2, dur=11, pts=BP.get("pts", []), xr=[-.02, 1.02], yr=[-.02, 1.02], leg=["도미", "파르키"], xl="길이(표준화)", yl="높이(표준화)", frames=pf,
+          cap=[[0, "처음에는 무게가 0이라 선이 없습니다. 틀린 물고기를 만날 때마다 선이 그 물고기 쪽으로 기울어집니다."], [.5, "마지막 선은 두 종을 모두 가르지만 한쪽에 바짝 붙어 있습니다 — 8주에 본 '퍼셉트론의 좁은 길'입니다."]]),
+     dict(t="map", name="XOR — 직선 둘을 엮으면 된다", lv=3, dur=11, pts=xorpts, xr=[0, 1], yr=[0, 1], leg=["0", "1"], xl="x₁", yl="x₂",
+          frames=[dict(t="뉴런 하나: 실패", kv=[["100에포크 뒤 틀린 수", "4 / 4", "red"]]), dict(t="은닉 OR · NAND + 출력 AND", g=[xg[r * 40:(r + 1) * 40] for r in range(40)], lines=[xl(.5) + ["yellow", 2.4, "6 4"], xl(1.5) + ["yellow", 2.4, "6 4"]], kv=[["틀린 수", "0 / 4", "yellow"]])],
+          cap=[[0, "(0,1)·(1,0)은 1, (0,0)·(1,1)은 0. 대각선으로 엇갈려 어떤 직선 하나로도 못 가릅니다."], [.5, "은닉 뉴런 둘(OR, NAND)이 직선 둘을 긋고, 출력 뉴런(AND)이 '두 직선 사이'만 1로 엮습니다. 층을 쌓는 이유입니다."]]),
+     dict(t="lines", name="활성화 함수 — 계단에서 매끄러운 곡선으로", lv=4, dur=9, xl="가중합 z = −3 → 3", yl="출력", dec=1, lo=-1.1, hi=3.1, xt=[[0, "−3"], [30, "0"], [60, "3"]],
+          series=[["계단", "dim", [1 if z > 0 else 0 for z in zz]], ["시그모이드", "teal", [1 / (1 + math.exp(-z)) for z in zz]], ["tanh", "orange", [math.tanh(z) for z in zz]], ["ReLU", "violet", [max(0, z) for z in zz]]],
+          cap=[[0, "퍼셉트론의 계단은 0에서 갑자기 바뀌어 '얼마나 고치면 되는지'를 알려 주지 못합니다."], [.5, "시그모이드·tanh·ReLU는 매끄럽거나 꺾인 곡선이라 미분할 수 있고, 겹쳐 쓰면 휘어진 경계를 만듭니다. 10주에 이 기울기로 학습합니다."]]),
+     dict(t="map", name="은닉 뉴런을 늘리면 — 직선이 하나씩 늘어난다", lv=5, dur=15, **gb, frames=hf,
+          cap=[[0, "은닉 뉴런 1개 = 직선 1개 = 퍼셉트론과 같은 경계(시험 0.771). 점선은 은닉 뉴런 각각의 경계선입니다."], [.35, "은닉 뉴런 2개면 직선 둘이 횟감 띠의 아래·위를 감쌉니다(시험 0.958). 8주에 초파리가 손으로 만든 2차 특징을 기계가 스스로 찾았습니다."], [.7, "8개로 늘리면 학습 0.982지만 시험 0.875 — 경계가 학습 물고기에 맞춰 구불구불해졌습니다."]]),
+     dict(t="bars", name="같은 은닉 2개, 시작값만 바꾸면", lv=5, dur=8, max=1, dec=3, rows=[[f"시작값 {i}", v, "teal" if v > .9 else "red"] for i, v in enumerate(D.get("seeds", []))],
+          cap=[[0, "구조는 같고 처음 무게(시작값)만 다르게 했습니다."], [.5, "다섯 번 중 셋은 띠를 찾았고(0.958), 둘은 직선 하나에 머물렀습니다(0.854·0.771). 손실 면에 골짜기가 여럿이기 때문입니다 — 10·11주의 숙제."]]),
+     dict(t="lines", name="보편 근사 — 은닉 뉴런을 늘리면 어떤 곡선이든", lv=6, dur=10, xl="x = −3 → 3 (원리 확인용 곡선)", yl="f(x)", dec=1, lo=-2, hi=2, xt=[[0, "−3"], [len(ax[::stp]) - 1, "3"]],
+          series=[["목표 곡선", "dim", AP.get("t", [])[::stp]], ["은닉 1개", "red", AP.get("1", [])[::stp]], ["은닉 3개", "cyan", AP.get("3", [])[::stp]], ["은닉 10개", "yellow", AP.get("10", [])[::stp]]],
+          cap=[[0, "굽이치는 곡선(실제 데이터가 아닌 원리 확인용)을 은닉층 하나짜리 신경망으로 따라 그립니다."], [.5, "은닉 1개는 S자 하나뿐(RMSE 0.525), 3개면 거의 겹치고(0.024), 10개면 구별이 안 됩니다(0.004). 휘어진 조각을 충분히 겹치면 어떤 연속 곡선이든 흉내 냅니다."]]),
+     dict(t="bars", name="담판 — 손으로 만든 특징 대 스스로 배운 은닉층", lv=6, dur=9, max=1, dec=3,
+          rows=[["기준선", D.get("base", 0), "dim"], ["(참고) 퍼셉트론(직선)", .771, "dim"], ["초파리: 2차 특징 + SVM", D.get("fly", 0), "red"], ["주판봇: 다층 퍼셉트론", D.get("aba", 0), "green"]],
+          cap=[[0, "둘 다 설정을 학습 데이터 안의 5겹 교차검증으로 골랐습니다. 주판봇은 은닉 2개를 골랐습니다."], [.5, f"시험 물고기 48마리에서 초파리 {D.get('fly', 0):.3f}, 주판봇 {D.get('aba', 0):.3f} — 한 마리 차이로 주판봇 승. 8주와 같은 문제에서 판정이 뒤집혔습니다."]]),
+    ])
+
+WEEKS[9] = w09
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()

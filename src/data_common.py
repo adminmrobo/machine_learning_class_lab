@@ -36,7 +36,7 @@ WEEKS = [
  (7, "w07_tree_random_forest.html", "질문을 이어 판단한다 — 결정 트리와 랜덤 포레스트", "지니 불순도, 정보 이득, 회귀 트리, 숲", 7, "2부", True),
  (8, "w08_svm_kernel.html", "가장 넓은 길을 낸다 — SVM과 커널", "최대 마진, 서포트 벡터, 슬랙, 커널 트릭", 8, "2부", True),
  ("중간", "midterm_boss.html", "중간 보스 — 첫 현장 의뢰", "시아판 대 모아판, 1~8주", None, "보스", True),
- (9, "w09_neural_network_mlp.html", "사람이 그리던 경계를 배우게 한다 — 신경망과 다층 퍼셉트론", "뉴런, 활성화, 퍼셉트론, MLP의 표현 능력", 9, "3부", False),
+ (9, "w09_neural_network_mlp.html", "사람이 그리던 경계를 배우게 한다 — 신경망과 다층 퍼셉트론", "뉴런, 활성화, 퍼셉트론, MLP의 표현 능력", 9, "3부", True),
  (10, "w10_backprop_digits.html", "틀린 만큼 거꾸로 고친다 — 오류 역전파와 숫자 인식", "기울기 강하, 역전파 손계산, 숫자 인식", 10, "3부", False),
  (11, "w11_deep_learning_cnn.html", "깊게 쌓으면 생기는 문제와 해법 — 딥러닝과 CNN", "기울기 소멸, 배치 정규화, 드롭아웃, 합성곱·풀링", 11, "3부", False),
  (12, "w12_rnn_lstm_gru.html", "순서를 기억하며 판단한다 — RNN·LSTM·GRU", "펼친 RNN, BPTT, 게이트", 12, "3부", False),
