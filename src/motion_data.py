@@ -76,6 +76,40 @@ def w01():
     ])
 
 WEEKS[1] = w01
+
+# ---------------------------------------------------------------- 2주
+SPK = ["도미", "파르키", "농어", "강꼬치", "로치", "빙어", "화이트피시"]   # sorted 영문 순서: Bream Parkki Perch Pike Roach Smelt Whitefish
+def w02():
+    D = P(2); A = D.get("acc", {})
+    par = D.get("par", {"Bream": [0, 1], "Parkki": [0, 1]}); pr = D.get("prior", {"Bream": .5})
+    rte = [[v, 0 if c == "Bream" else 1] for v, c in D.get("rte", [])]
+    leg = [SPK[["Bream", "Parkki", "Perch", "Pike", "Roach", "Smelt", "Whitefish"].index(c)] for c in D.get("sp", [])]
+    kn = D.get("knn", []); by = D.get("bay", []); cases = ["① 단위 공분산 σ²I", "② 공통 공분산 Σ", "③ 일반 공분산 Σᵢ"]
+    cvk = D.get("cvk", {})
+    base = dict(pts=D.get("pts", []), xr=D.get("xr", [-2, 3]), yr=D.get("yr", [-2, 2.6]), leg=leg, xl="길이(표준화)", yl="높이(표준화)")
+    return dict(title="2주 — 확률로 나눌까, 이웃에게 물을까", kicker=kicker(), scenes=[
+     dict(t="bayes1d", name="베이즈 결정규칙 — 사전확률이 경계를 옮긴다", lv=1, dur=11, lo=.39, hi=.52, a=par["Bream"], b=par["Parkki"],
+          priors=[pr.get("Bream", .5), 1 - pr.get("Bream", .5)], an="도미 p(r|C)", bn="파르키 p(r|C)", pts=rte, xl="몸높이 비율 r = 높이 ÷ 길이",
+          cap=[[0, "몸높이 비율 r 하나로 도미(주황)와 파르키(파랑)를 가릅니다. 곡선은 종마다 r의 분포(가우시안, 학습 데이터로 추정)."], [.3, "사전확률을 같다고(0.5) 보면, 두 곡선이 만나는 곳이 결정경계입니다."], [.5, f"실제로는 도미가 3배 많습니다(사전확률 {pr.get('Bream', .5):.2f}). 곡선에 사전확률을 곱하면 경계가 파르키 쪽으로 밀립니다."], [.8, "아래 점은 시험용 14마리, 빨간 테두리는 틀린 것. 사전확률을 반영하니 시험 정확도가 0.643 → 0.714."]]),
+     dict(t="map", name="가우시안 베이즈 — 공분산 가정이 경계 모양을 정한다", lv=3, dur=12, **base,
+          frames=[dict(t=cases[i], g=f["g"], kv=[["시험 정확도(측정값 2개)", f"{f['acc']:.3f}", "yellow"]]) for i, f in enumerate(by)],
+          cap=[[0, "① 모든 종이 같은 동그란 분포라고 가정 — 평균까지 거리로 판정, 경계는 직선(1주의 평균 규칙과 같은 꼴)."], [.34, "② 모든 종이 같은 타원이라고 가정 — 경계는 여전히 직선이지만 방향이 기울어집니다."], [.67, "③ 종마다 다른 타원 — 경계가 곡선이 됩니다. 정교하지만 종마다 공분산을 따로 추정해야 해 데이터가 많이 필요합니다."]]),
+     dict(t="map", name="최근접 이웃 — 가장 가까운 한 마리를 따라 한다", lv=4, dur=8, **base,
+          frames=[dict(t="K = 1", g=kn[0]["g"], kv=[["시험 정확도(측정값 2개)", f"{kn[0]['acc']:.3f}", "yellow"]])] if kn else [],
+          cap=[[0, "1-NN은 학습 데이터 111마리를 모두 기억하고, 새 물고기는 가장 가까운 한 마리의 종을 따릅니다."], [.5, "경계가 들쭉날쭉합니다. 한 마리의 잡음이 그 주변 영역 전체를 바꿉니다 — 학습 정확도는 1.0이지만 처음 보는 물고기에는 흔들립니다."]]),
+     dict(t="map", name="K-최근접 이웃 — K를 키우면 경계가 매끈해진다", lv=5, dur=12, **base,
+          frames=[dict(t=f"K = {f['k']}", g=f["g"], kv=[["시험 정확도(측정값 2개)", f"{f['acc']:.3f}", "yellow"]]) for f in kn],
+          cap=[[0, "K = 1: 섬처럼 작은 영역이 많습니다."], [.34, "K = 5: 이웃 다섯 마리의 다수결 — 경계가 매끈해지고 외딴 점 하나에 덜 흔들립니다."], [.67, "K = 15: 너무 뭉개져 적은 종(화이트피시 4마리)은 영역을 잃습니다. K는 교차검증으로 고릅니다."]]),
+     dict(t="lines", name="K에 따른 5겹 교차검증 정확도", lv=5, dur=8, xl="K", yl="교차검증 정확도", dec=2,
+          xt=[[i, k] for i, k in enumerate(cvk)], series=[["5겹 교차검증", "teal", list(cvk.values())]], mark=[list(cvk).index(str(D.get("best_k", 5))) if cvk else 0, f"고른 K = {D.get('best_k', 5)}"],
+          cap=[[0, "측정값 3개(표준화)로 K를 바꿔 가며 학습 데이터 안에서 5겹 교차검증을 했습니다."], [.55, "K = 3, 5에서 가장 좋고(0.784), K = 21이면 0.577까지 떨어집니다."]]),
+     dict(t="bars", name="담판 — K-NN 대 일반 공분산 베이즈 (시험용 48마리)", lv=6, dur=8, max=1, dec=3,
+          rows=[["기준선(농어만)", A.get("base", 0), "dim"], ["① 단위 공분산", A.get("case1", 0), "cyan"], [f"초파리 K-NN (K={D.get('best_k', 5)})", A.get("knn", 0), "red"], ["주판봇 ③ 일반 공분산", A.get("qda", 0), "green"], ["(참고) ② 공통 공분산", A.get("lda", 0), "yellow"]],
+          ref=[A.get("base", 0), "기준선"],
+          cap=[[0, "같은 시험용 48마리, 측정값 3개."], [.5, f"주판봇의 일반 공분산 베이즈 {A.get('qda', 0):.3f}가 K-NN {A.get('knn', 0):.3f}을 이겼습니다. 그런데 가장 좋은 것은 그 사이의 공통 공분산 {A.get('lda', 0):.3f}."]]),
+    ])
+
+WEEKS[2] = w02
 _cache = {}
 def get(week):
     if week not in _cache: _cache[week] = WEEKS[week]()

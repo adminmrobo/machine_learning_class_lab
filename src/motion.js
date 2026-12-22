@@ -567,6 +567,22 @@ S.map=function(sc,p){var s="",pts=sc.pts,fr=sc.frames,x0=40,y0=26,w=sc.w||380,h=
  if(F){var ly=60+(sc.leg?sc.leg.length*20:0);s+=T(ex,ly,F.t||"",{s:13,a:"start",w:800,c:K.yellow});(F.kv||[]).forEach(function(kv,i){s+=T(ex,ly+26+i*40,kv[0],{s:11.5,a:"start",c:K.soft})+T(ex,ly+46+i*40,kv[1],{s:17,a:"start",w:800,m:1,c:kv[2]?K[kv[2]]:K.txt})})}
  return s};
 
+/* 1차원 베이즈: 두 가우시안 × 사전확률, 결정경계가 움직인다 */
+S.bayes1d=function(sc,p){var s="",x0=50,y0=40,w=540,h=220,lo=sc.lo,hi=sc.hi,A=sc.a,B=sc.b,X=function(v){return x0+w*(v-lo)/(hi-lo)};
+ var pr=sc.priors,q=ez(seg(p,.45,.75)),pa=lerp(.5,pr[0],q),pb=1-pa;
+ function gs(x,m,sd){return Math.exp(-(x-m)*(x-m)/(2*sd*sd))/(Math.sqrt(2*Math.PI)*sd)}
+ var mx=0,n=160,i,ca=[],cb=[];for(i=0;i<=n;i++){var v=lo+(hi-lo)*i/n;ca.push(gs(v,A[0],A[1])*pa);cb.push(gs(v,B[0],B[1])*pb);mx=Math.max(mx,gs(v,A[0],A[1])*.75,gs(v,B[0],B[1])*.5)}
+ var Y=function(v){return y0+h-h*v/mx},qa=seg(p,0,.25);
+ s+=L(x0,y0+h,x0+w,y0+h,K.line,1.2);
+ s+=P(poly(ca.map(function(v,i){return [X(lo+(hi-lo)*i/n),Y(v*qa)]})),K.orange,2.6)+P(poly(cb.map(function(v,i){return [X(lo+(hi-lo)*i/n),Y(v*qa)]})),K.cyan,2.6);
+ var bd=lo;for(i=0;i<=n;i++){if(ca[i]>=cb[i]){bd=lo+(hi-lo)*i/n;break}}
+ if(p>.25){var bx=X(bd);s+=L(bx,y0,bx,y0+h,K.yellow,2.2,1,"6 4")+T(bx+6,y0+14,"결정경계 r = "+f(bd,3),{s:12.5,a:"start",c:K.yellow,w:700})}
+ (sc.pts||[]).forEach(function(t,k){var hit=(t[0]>=bd)===(t[1]===0);s+=C(X(t[0]),y0+h+14+(k%3)*7,4,t[1]===0?K.orange:K.cyan,{st:hit?null:K.red,sw:hit?null:2})});
+ for(var t=0;t<=4;t++){var v2=lo+(hi-lo)*t/4;s+=T(X(v2),y0+h+48,f(v2,2),{s:10.5,c:K.dim})}
+ s+=T(x0+w,y0+h+64,sc.xl||"",{s:11,a:"end",c:K.soft});
+ s+=R(x0+8,y0+2,12,4,K.orange,{rx:2})+T(x0+26,y0+7,sc.an+" × P = "+f(pa,2),{s:12,a:"start"})+R(x0+8,y0+20,12,4,K.cyan,{rx:2})+T(x0+26,y0+25,sc.bn+" × P = "+f(pb,2),{s:12,a:"start"});
+ return s};
+
 /* ---------- 장면 재생기 ---------- */
 var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Player(el,cfg,only){var me=this;this.el=el;this.cfg=cfg;this.sc=only!=null?[cfg.scenes[only]]:cfg.scenes;this.base=only!=null?only:0;this.i=0;this.t=0;this.play=!REDUCE;this.vis=false;this.last=0;this.hold=0;this.drawn=-1;
